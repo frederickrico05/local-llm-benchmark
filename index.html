@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare locally measured model speed, VRAM, and task results on an RTX 4060.">
+  <title>Local LLM Benchmark</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" type="module"></script>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <nav aria-label="Benchmark links">
+        <a href="#leaderboard">Leaderboard</a>
+        <a href="#method">Method</a>
+        <a class="source" href="https://github.com/frederickrico05/local-llm-benchmark">GitHub ↗</a>
+      </nav>
+      <h1>Local LLM Benchmark</h1>
+      <p>Compare answer accuracy, generation speed, and memory on an 8 GiB GPU.</p>
+      <ul class="specs" aria-label="Benchmark setup">
+        <li>RTX 4060 <span>8 GiB VRAM</span></li>
+        <li>llama.cpp <span>Vulkan · 8K context</span></li>
+        <li>Local Tasks v1 <span id="task-total">24 scored tasks</span></li>
+      </ul>
+    </div>
+  </header>
+  <main class="wrap">
+    <section id="leaderboard">
+      <div class="section-heading">
+        <div>
+          <h2>Model leaderboard</h2>
+          <p>Sort by a metric or select a model to inspect its answers.</p>
+        </div>
+        <button type="button" id="export" disabled>Download CSV</button>
+      </div>
+      <p id="status" role="status">Loading benchmark results…</p>
+      <div class="table-scroll" role="region" aria-label="Model comparison, scroll for more columns" tabindex="0">
+        <table id="models" hidden aria-describedby="scope">
+          <caption class="sr-only">Local model benchmark results, higher quality and generation speed are better.</caption>
+          <thead><tr id="columns"></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="note" id="scope">Scores are correct answers over attempted tasks. Tool use and multimodal tasks are unmeasured. VRAM is sampled for the whole GPU, including desktop activity.</p>
+    </section>
+    <section id="inspection" hidden aria-labelledby="model-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="model-title" tabindex="-1"></h2>
+          <p id="model-meta"></p>
+        </div>
+        <a class="action" id="model-data">Raw result JSON</a>
+      </div>
+      <div class="audit-controls">
+        <label for="topic">Task category</label>
+        <select id="topic"><option value="">All categories</option></select>
+        <span id="task-count" role="status"></span>
+      </div>
+      <div id="answers"></div>
+    </section>
+    <section id="method">
+      <h2>How the benchmark works</h2>
+      <div class="methods">
+        <article>
+          <h3>Answer accuracy</h3>
+          <p>Four original tasks per category. Grading uses case-sensitive exact match after trimming outer whitespace and normalizing Unicode. This is a small diagnostic suite for these checkpoints. Coding tasks ask for program output. <a href="data/tasks.json">Inspect all prompts and answer keys.</a></p>
+        </article>
+        <article>
+          <h3>Runtime</h3>
+          <p>All model layers run on the same GPU. Speed and time to first token are medians of three 128-token completions after one warmup. The runtime readings use a separate fixed prompt at 8K context.</p>
+        </article>
+        <article>
+          <h3>Memory</h3>
+          <p>Buffer allocations come from llama.cpp. Peak VRAM samples come from <code>nvidia-smi</code> at roughly 200 ms intervals during the runtime test. <a href="https://github.com/frederickrico05/local-llm-benchmark#rtx-4060-context-comparison">See the separate 8K versus 64K experiment.</a></p>
+        </article>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
