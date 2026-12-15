@@ -51,5 +51,21 @@
     "source": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/blob/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf",
     "result": "data/qwen-3.5-9b.json",
     "quantization": "Q4_K_M"
+  },
+  {
+    "name": "Gemma 3 12B IT",
+    "publisher": "Google",
+    "license": "Gemma Terms of Use",
+    "source": "https://huggingface.co/bartowski/google_gemma-3-12b-it-GGUF/blob/648e3a36a77c8a9f12d86e741f9dcb9089c769c4/google_gemma-3-12b-it-Q4_K_M.gguf",
+    "result": "data/gemma-3-12b.json",
+    "quantization": "Q4_K_M"
+  },
+  {
+    "name": "Phi-4 14B",
+    "publisher": "Microsoft",
+    "license": "MIT",
+    "source": "https://huggingface.co/bartowski/phi-4-GGUF/blob/19cd65f97c2f1712a81c506611d3f9c94b16a1e1/phi-4-Q4_K_M.gguf",
+    "result": "data/phi-4.json",
+    "quantization": "Q4_K_M"
   }
 ]
