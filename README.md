@@ -1,6 +1,6 @@
 # Local LLM Benchmark
 
-Compare local model accuracy, generation speed, and memory on an RTX 4060 with 8 GiB. The leaderboard covers 7 quantized checkpoints, with inspectable answers and downloadable results.
+Compare local model accuracy, generation speed, and memory on an RTX 4060 with 8 GiB. The leaderboard covers 9 quantized checkpoints, with inspectable answers and downloadable results.
 
 [Open the live leaderboard](https://frederickrico05.github.io/local-llm-benchmark/)
 
@@ -13,12 +13,14 @@ Compare local model accuracy, generation speed, and memory on an RTX 4060 with 8
 | Gemma 4 E4B IT | QAT Q4_0 | 43/43 | 18/30 | 69.49 | 54.7 ms | 4,420 MiB | [JSON](docs/data/gemma-4-e4b.json) |
 | Qwen 3.5 4B | Q4_K_M | 33/33 | 17/30 | 72.13 | 65.9 ms | 4,278 MiB | [JSON](docs/data/qwen-3.5-4b.json) |
 | Qwen 3.5 9B | Q4_K_M | 33/33 | 17/30 | 40.45 | 100.9 ms | 6,434 MiB | [JSON](docs/data/qwen-3.5-9b.json) |
+| Gemma 3 12B IT | Q4_K_M | 33/49 | 16/30 | 16.25 | 296.0 ms | 6,835 MiB | [JSON](docs/data/gemma-3-12b.json) |
 | Llama 3.2 3B Instruct | Q4_K_M | 29/29 | 16/30 | 110.25 | 23.7 ms | 4,156 MiB | [JSON](docs/data/llama-3.2-3b.json) |
 | gpt-oss-20b | MXFP4 | 25/25 | 16/30 | 33.41 | 209.4 ms | 7,290 MiB | [JSON](docs/data/gpt-oss-20b.json) |
+| Phi-4 14B | Q4_K_M | 22/41 | 15/30 | 10.44 | 337.8 ms | 6,739 MiB | [JSON](docs/data/phi-4.json) |
 | Qwen 3.5 2B | Q4_K_M | 25/25 | 14/30 | 139.96 | 29.6 ms | 2,663 MiB | [JSON](docs/data/qwen-3.5-2b.json) |
 | Mistral 7B Instruct v0.3 | Q4_K_M | 33/33 | 10/30 | 51.39 | 53.8 ms | 6,504 MiB | [JSON](docs/data/mistral-7b.json) |
 
-Each model answered the same [30 original tasks](docs/data/tasks.json) across coding, reasoning, knowledge, multilingual ability, instruction following, and math. Each category has five tasks. Each category has five tasks. Each category has five tasks. Each category has five tasks. Scores describe this task set. The coding tasks test program-output prediction. Tool use and vision are unmeasured.
+Each model answered the same [30 original tasks](docs/data/tasks.json) across coding, reasoning, knowledge, multilingual ability, instruction following, and math. Each category has five tasks. Each category has five tasks. Each category has five tasks. Each category has five tasks. Each category has five tasks. Each category has five tasks. Scores describe this task set. The coding tasks test program-output prediction. Tool use and vision are unmeasured.
 
 The runtime columns come from a separate fixed prompt at 8K context, with one warmup and five measured completions. GPU layers reports llama.cpp’s offloaded and total layer counts. Host model buffers include memory-mapped weights and report allocation size. Check these allocations alongside the layer count when assessing CPU/GPU placement. Peak VRAM is sampled across the whole GPU, including desktop activity.
 
