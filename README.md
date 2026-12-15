@@ -1,6 +1,6 @@
 # Local LLM Benchmark
 
-Compare local model accuracy, generation speed, and memory on an RTX 4060 with 8 GiB. The leaderboard covers 5 quantized checkpoints, with inspectable answers and downloadable results.
+Compare local model accuracy, generation speed, and memory on an RTX 4060 with 8 GiB. The leaderboard covers 6 quantized checkpoints, with inspectable answers and downloadable results.
 
 [Open the live leaderboard](https://frederickrico05.github.io/local-llm-benchmark/)
 
@@ -15,10 +15,11 @@ Compare local model accuracy, generation speed, and memory on an RTX 4060 with 8
 | Llama 3.2 3B Instruct | Q4_K_M | 29/29 | 16/30 | 110.25 | 23.7 ms | 4,156 MiB | [JSON](docs/data/llama-3.2-3b.json) |
 | gpt-oss-20b | MXFP4 | 25/25 | 16/30 | 33.41 | 209.4 ms | 7,290 MiB | [JSON](docs/data/gpt-oss-20b.json) |
 | Qwen 3.5 2B | Q4_K_M | 25/25 | 14/30 | 139.96 | 29.6 ms | 2,663 MiB | [JSON](docs/data/qwen-3.5-2b.json) |
+| Mistral 7B Instruct v0.3 | Q4_K_M | 33/33 | 10/30 | 51.39 | 53.8 ms | 6,504 MiB | [JSON](docs/data/mistral-7b.json) |
 
-Each model answered the same [30 original tasks](docs/data/tasks.json) across coding, reasoning, knowledge, multilingual ability, instruction following, and math. Each category has five tasks. Each category has five tasks. Scores describe this task set. The coding tasks test program-output prediction. Tool use and vision are unmeasured.
+Each model answered the same [30 original tasks](docs/data/tasks.json) across coding, reasoning, knowledge, multilingual ability, instruction following, and math. Each category has five tasks. Each category has five tasks. Each category has five tasks. Scores describe this task set. The coding tasks test program-output prediction. Tool use and vision are unmeasured.
 
-The runtime columns come from a separate fixed prompt at 8K context, with one warmup and five measured completions. GPU layers reports llama.cpp’s offloaded and total layer counts. Some model buffers can remain in system RAM even when all layers are counted as offloaded. Peak VRAM is sampled across the whole GPU, including desktop activity.
+The runtime columns come from a separate fixed prompt at 8K context, with one warmup and five measured completions. GPU layers reports llama.cpp’s offloaded and total layer counts. Host model buffers include memory-mapped weights and report allocation size. Check these allocations alongside the layer count when assessing CPU/GPU placement. Peak VRAM is sampled across the whole GPU, including desktop activity.
 
 To open the interactive version from this checkout, run `python3 -m http.server --bind 127.0.0.1 --directory docs` and visit `http://127.0.0.1:8000/`.
 
@@ -63,7 +64,7 @@ The result records the task-set and model hashes, chat settings, model answers, 
 
 ## How to read the results
 
-- Each context starts a fresh server and runs one warmup. The original 8K versus 64K experiment used three measured requests, and the model leaderboard uses five. Each request uses the same 14-token prompt and generates 128 tokens with prompt caching disabled. The table shows median first-token latency and generation speed.
+- Each context starts a fresh server and runs one warmup. The original 8K versus 64K experiment used three measured requests, and the model leaderboard uses five. Each request uses the same short text prompt and generates 128 tokens in that model’s tokenizer with prompt caching disabled. The table shows median first-token latency and generation speed in each model’s tokens.
 - **First token** measures the time from sending the localhost request to receiving its first streamed token. **Generation** uses llama.cpp's decode timing.
 - **GPU buffers** sums the device model, KV cache, recurrent state, and compute allocations reported by llama.cpp. **Baseline VRAM** is the whole GPU just before startup. **Sampled peak VRAM** is the highest whole-GPU value seen during the run, sampled roughly every 200 ms. It includes other GPU activity and can miss brief spikes.
 - The 64K test reserves space but still uses the same short prompt. Use long prompts in a separate test to measure prefill performance and memory as the context fills.
