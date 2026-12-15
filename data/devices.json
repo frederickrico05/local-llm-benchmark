@@ -1,0 +1,9 @@
+[
+  {
+    "id": "rtx-4060",
+    "label": "RTX 4060 · Core i9-14900K",
+    "gpu": "NVIDIA GeForce RTX 4060",
+    "cpu": "Intel Core i9-14900K",
+    "models": "data/models.json"
+  }
+]
