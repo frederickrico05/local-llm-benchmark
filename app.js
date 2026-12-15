@@ -54,6 +54,7 @@ function summarize(entry, report, tasks) {
   return {
     ...entry, report, audited, counts, correct, overall: correct / audited.length,
     gpuLayers: `${result.offloaded_layers}/${result.total_layers ?? result.offloaded_layers}`,
+    hostModelMiB: Object.values(result.host_model_buffer_mib ?? {}).reduce((sum, size) => sum + size, 0),
     speed: median(result.runs.map((run) => run.tokens_per_second)),
     latency: median(result.runs.map((run) => run.first_token_ms)),
     peak: result.peak_sampled_gpu_mib,
@@ -128,7 +129,12 @@ function renderRows() {
       missing.title = `${topic} not measured`;
       row.append(missing);
     }
-    row.append(element("td", model.gpuLayers), element("td", model.speed.toFixed(2)), element("td", `${model.latency.toFixed(1)} ms`),
+    const placement = element("td", model.gpuLayers);
+    if (model.hostModelMiB) {
+      const host = Math.round(model.hostModelMiB).toLocaleString("en-US");
+      placement.append(element("small", `${host} MiB host`, "placement"));
+    }
+    row.append(placement, element("td", model.speed.toFixed(2)), element("td", `${model.latency.toFixed(1)} ms`),
       element("td", `${model.peak.toLocaleString("en-US")} MiB`));
     return row;
   });
@@ -175,11 +181,11 @@ function inspect(model, focus = false) {
 
 function downloadCsv() {
   const fields = ["Model", "Score", ...scoreColumns.map(([key]) => key),
-    "GPU layers", "Quantization", "Tok/s", "TTFT (ms)", "Peak GPU (MiB)", "License", "Checkpoint"];
+    "GPU layers", "Host model (MiB)", "Quantization", "Tok/s", "TTFT (ms)", "Peak GPU (MiB)", "License", "Checkpoint"];
   const rows = models.map((model) => [
     model.name, `${model.correct}/${model.audited.length}`,
     ...scoreColumns.map(([key]) => `${model.counts[key].correct}/${model.counts[key].total}`),
-    model.gpuLayers, model.quantization ?? "Q4_K_M", model.speed.toFixed(2), model.latency.toFixed(1),
+    model.gpuLayers, model.hostModelMiB.toFixed(2), model.quantization ?? "Q4_K_M", model.speed.toFixed(2), model.latency.toFixed(1),
     model.peak, model.license, model.source,
   ]);
   const csv = [fields, ...rows].map((row) => row.map((field) => `"${String(field).replaceAll('"', '""')}"`).join(",")).join("\r\n");
