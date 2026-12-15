@@ -88,6 +88,21 @@ def wait_until_ready(server, url):
     raise RuntimeError("llama-server exited or timed out during startup")
 
 
+def read_buffers(log, device):
+    # shortcut: b11981 log format, update the patterns when testing another build.
+    gpu = {}
+    for name, size in re.findall(
+        rf"\b{re.escape(device)}\s+(model|KV|RS|compute) buffer size\s*=\s*([\d.]+) MiB", log
+    ):
+        gpu[name] = round(gpu.get(name, 0) + float(size), 2)
+    host = {}
+    for name, size in re.findall(
+        r"\b(CPU(?:_\w+)?|Vulkan_Host)\s+model buffer size\s*=\s*([\d.]+) MiB", log
+    ):
+        host[name] = round(host.get(name, 0) + float(size), 2)
+    return gpu, host
+
+
 def benchmark(args, device, context, suite, server_flags):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
@@ -132,19 +147,14 @@ def benchmark(args, device, context, suite, server_flags):
         raise RuntimeError("The server did not report any GPU-offloaded layers")
     if args.offload == "full" and offload[1] != offload[2]:
         raise RuntimeError("The server did not confirm full GPU layer offload")
-    # shortcut: b11981 log format, update the patterns when testing another build.
-    buffers = dict(re.findall(
-        rf"\b{re.escape(device)}\s+(model|KV|RS|compute) buffer size\s*=\s*([\d.]+) MiB",
-        log,
-    ))
+    buffers, host_buffers = read_buffers(log, device)
     if not {"model", "KV", "compute"}.issubset(buffers):
         raise RuntimeError("The server log did not report the expected GPU buffers")
-    host_buffers = re.findall(r"\b(CPU(?:_\w+)?|Vulkan_Host)\s+model buffer size\s*=\s*([\d.]+) MiB", log)
     return {
         "context_tokens": context, "reserved_context_tokens": int(reserved[1]),
         "offloaded_layers": int(offload[1]), "total_layers": int(offload[2]),
-        "host_model_buffer_mib": {name: float(size) for name, size in host_buffers},
-        "buffer_mib": {name: float(size) for name, size in buffers.items()},
+        "host_model_buffer_mib": host_buffers,
+        "buffer_mib": buffers,
         "baseline_gpu_mib": baseline, "peak_sampled_gpu_mib": max(memory_samples),
         "gpu_samples": len(memory_samples), "runs": runs,
         **({"quality": quality} if suite is not None else {}),

@@ -1,6 +1,6 @@
 # Local LLM Benchmark
 
-Compare local model accuracy, generation speed, and memory on an RTX 4060 with 8 GiB. The leaderboard covers 3 quantized checkpoints, with inspectable answers and downloadable results.
+Compare local model accuracy, generation speed, and memory on an RTX 4060 with 8 GiB. The leaderboard covers 5 quantized checkpoints, with inspectable answers and downloadable results.
 
 [Open the live leaderboard](https://frederickrico05.github.io/local-llm-benchmark/)
 
@@ -10,11 +10,13 @@ Compare local model accuracy, generation speed, and memory on an RTX 4060 with 8
 
 | Model | Quantization | GPU layers | Exact-match score | Tok/s | First token | Sampled peak VRAM | Data |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Gemma 4 E4B IT | QAT Q4_0 | 43/43 | 18/30 | 69.49 | 54.7 ms | 4,420 MiB | [JSON](docs/data/gemma-4-e4b.json) |
 | Qwen 3.5 4B | Q4_K_M | 33/33 | 17/30 | 72.13 | 65.9 ms | 4,278 MiB | [JSON](docs/data/qwen-3.5-4b.json) |
 | Llama 3.2 3B Instruct | Q4_K_M | 29/29 | 16/30 | 110.25 | 23.7 ms | 4,156 MiB | [JSON](docs/data/llama-3.2-3b.json) |
+| gpt-oss-20b | MXFP4 | 25/25 | 16/30 | 33.41 | 209.4 ms | 7,290 MiB | [JSON](docs/data/gpt-oss-20b.json) |
 | Qwen 3.5 2B | Q4_K_M | 25/25 | 14/30 | 139.96 | 29.6 ms | 2,663 MiB | [JSON](docs/data/qwen-3.5-2b.json) |
 
-Each model answered the same [30 original tasks](docs/data/tasks.json) across coding, reasoning, knowledge, multilingual ability, instruction following, and math. Each category has five tasks. Scores describe this task set. The coding tasks test program-output prediction. Tool use and vision are unmeasured.
+Each model answered the same [30 original tasks](docs/data/tasks.json) across coding, reasoning, knowledge, multilingual ability, instruction following, and math. Each category has five tasks. Each category has five tasks. Scores describe this task set. The coding tasks test program-output prediction. Tool use and vision are unmeasured.
 
 The runtime columns come from a separate fixed prompt at 8K context, with one warmup and five measured completions. GPU layers reports llama.cpp’s offloaded and total layer counts. Some model buffers can remain in system RAM even when all layers are counted as offloaded. Peak VRAM is sampled across the whole GPU, including desktop activity.
 
