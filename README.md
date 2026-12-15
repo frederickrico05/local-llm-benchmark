@@ -2,6 +2,8 @@
 
 Compare local model accuracy, generation speed, and memory on an RTX 4060 with 8 GiB. The leaderboard covers three Q4_K_M checkpoints, with inspectable answers and downloadable results.
 
+[Open the live leaderboard](https://frederickrico05.github.io/local-llm-benchmark/)
+
 ![Leaderboard showing three models and their per-category scores, latency, speed and VRAM](results/leaderboard-preview.png)
 
 ## Model leaderboard
