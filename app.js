@@ -12,6 +12,7 @@ const columns = [
   ...scoreColumns.map(([key, label]) => ({ key, label, description: key })),
   { label: "Tools", description: "Tool use, not measured" },
   { label: "Vision", description: "Multimodal, not measured" },
+  { label: "GPU layers", description: "Layers offloaded to the GPU, as reported by llama.cpp" },
   { key: "speed", label: "Tok/s", description: "Generation tokens per second" },
   { key: "latency", label: "TTFT", description: "Time to first token, milliseconds" },
   { key: "peak", label: "Peak VRAM" },
@@ -52,6 +53,7 @@ function summarize(entry, report, tasks) {
   const correct = audited.filter((task) => task.correct).length;
   return {
     ...entry, report, audited, counts, correct, overall: correct / audited.length,
+    gpuLayers: `${result.offloaded_layers}/${result.total_layers ?? result.offloaded_layers}`,
     speed: median(result.runs.map((run) => run.tokens_per_second)),
     latency: median(result.runs.map((run) => run.first_token_ms)),
     peak: result.peak_sampled_gpu_mib,
@@ -110,7 +112,7 @@ function renderRows() {
     heading.scope = "row";
     const button = element("button", model.name, "model");
     button.type = "button";
-    button.append(element("small", `${model.publisher} · Q4_K_M`));
+    button.append(element("small", `${model.publisher} · ${model.quantization ?? "Q4_K_M"}`));
     button.setAttribute("aria-controls", "inspection");
     button.addEventListener("click", () => inspect(model, true));
     heading.append(button);
@@ -126,7 +128,7 @@ function renderRows() {
       missing.title = `${topic} not measured`;
       row.append(missing);
     }
-    row.append(element("td", model.speed.toFixed(2)), element("td", `${model.latency.toFixed(1)} ms`),
+    row.append(element("td", model.gpuLayers), element("td", model.speed.toFixed(2)), element("td", `${model.latency.toFixed(1)} ms`),
       element("td", `${model.peak.toLocaleString("en-US")} MiB`));
     return row;
   });
@@ -161,7 +163,7 @@ function inspect(model, focus = false) {
   const checkpoint = element("a", "Checkpoint ↗");
   checkpoint.href = model.source;
   byId("model-meta").replaceChildren(
-    `${model.publisher} · Q4_K_M · ${model.license} · ${model.report.recorded_at_utc.slice(0, 10)} · `,
+    `${model.publisher} · ${model.quantization ?? "Q4_K_M"} · ${model.license} · ${model.report.recorded_at_utc.slice(0, 10)} · `,
     checkpoint,
   );
   byId("model-data").href = model.result;
@@ -173,11 +175,12 @@ function inspect(model, focus = false) {
 
 function downloadCsv() {
   const fields = ["Model", "Score", ...scoreColumns.map(([key]) => key),
-    "Tok/s", "TTFT (ms)", "Peak GPU (MiB)", "License", "Checkpoint"];
+    "GPU layers", "Quantization", "Tok/s", "TTFT (ms)", "Peak GPU (MiB)", "License", "Checkpoint"];
   const rows = models.map((model) => [
     model.name, `${model.correct}/${model.audited.length}`,
     ...scoreColumns.map(([key]) => `${model.counts[key].correct}/${model.counts[key].total}`),
-    model.speed.toFixed(2), model.latency.toFixed(1), model.peak, model.license, model.source,
+    model.gpuLayers, model.quantization ?? "Q4_K_M", model.speed.toFixed(2), model.latency.toFixed(1),
+    model.peak, model.license, model.source,
   ]);
   const csv = [fields, ...rows].map((row) => row.map((field) => `"${String(field).replaceAll('"', '""')}"`).join(",")).join("\r\n");
   const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));

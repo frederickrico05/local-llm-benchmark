@@ -1,5 +1,5 @@
 {
-  "recorded_at_utc": "2026-12-15T08:39:02.113954+00:00",
+  "recorded_at_utc": "2026-12-15T08:49:44.007061+00:00",
   "gpu": "NVIDIA GeForce RTX 4060",
   "gpu_total_mib": 8188,
   "driver": "615.78.08",
@@ -29,6 +29,7 @@
     "-lv",
     "4"
   ],
+  "offload": "full",
   "completion_settings": {
     "prompt": "Explain in ten short points how to monitor disk space on Linux.",
     "n_predict": 128,
@@ -45,33 +46,49 @@
       "context_tokens": 8192,
       "reserved_context_tokens": 8192,
       "offloaded_layers": 25,
+      "total_layers": 25,
+      "host_model_buffer_mib": {
+        "CPU_Mapped": 397.85
+      },
       "buffer_mib": {
         "model": 1211.05,
         "KV": 96.0,
         "RS": 19.27,
         "compute": 64.02
       },
-      "baseline_gpu_mib": 1315,
-      "peak_sampled_gpu_mib": 2752,
-      "gpu_samples": 21,
+      "baseline_gpu_mib": 1221,
+      "peak_sampled_gpu_mib": 2663,
+      "gpu_samples": 30,
       "runs": [
         {
-          "first_token_ms": 46.9,
+          "first_token_ms": 46.86,
           "prompt_tokens": 14,
           "generated_tokens": 128,
-          "tokens_per_second": 143.4917995001514
+          "tokens_per_second": 142.2185193148427
         },
         {
-          "first_token_ms": 29.32,
+          "first_token_ms": 29.59,
           "prompt_tokens": 14,
           "generated_tokens": 128,
-          "tokens_per_second": 141.2907072990557
+          "tokens_per_second": 139.95477366998884
         },
         {
-          "first_token_ms": 29.8,
+          "first_token_ms": 29.52,
           "prompt_tokens": 14,
           "generated_tokens": 128,
-          "tokens_per_second": 139.99905197492365
+          "tokens_per_second": 139.96156016363378
+        },
+        {
+          "first_token_ms": 31.46,
+          "prompt_tokens": 14,
+          "generated_tokens": 128,
+          "tokens_per_second": 137.20044120204872
+        },
+        {
+          "first_token_ms": 29.47,
+          "prompt_tokens": 14,
+          "generated_tokens": 128,
+          "tokens_per_second": 140.73098109439948
         }
       ],
       "quality": [
@@ -100,6 +117,12 @@
           "finish_reason": "stop"
         },
         {
+          "id": "code-5",
+          "answer": "3,2",
+          "correct": false,
+          "finish_reason": "stop"
+        },
+        {
           "id": "reason-1",
           "answer": "PQRS",
           "correct": false,
@@ -124,6 +147,12 @@
           "finish_reason": "stop"
         },
         {
+          "id": "reason-5",
+          "answer": "- Start: Facing North.\n- Turn Right 1: Facing East.\n- Turn Right 2: Facing North.\n- Turn Left 1: Facing East.\n- Move forward 3 units: Position is 3 units East of start.\n- Turn Left 1: Facing North.\n- Move forward 2 units: Position is 2 units North of the previous point (3 East).\n- Turn Right 1: Facing West.\n",
+          "correct": false,
+          "finish_reason": "length"
+        },
+        {
           "id": "knowledge-1",
           "answer": "W",
           "correct": true,
@@ -144,6 +173,12 @@
         {
           "id": "knowledge-4",
           "answer": "Titan",
+          "correct": true,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "knowledge-5",
+          "answer": "Sb",
           "correct": true,
           "finish_reason": "stop"
         },
@@ -172,6 +207,12 @@
           "finish_reason": "stop"
         },
         {
+          "id": "lang-5",
+          "answer": "MUSEUM",
+          "correct": false,
+          "finish_reason": "stop"
+        },
+        {
           "id": "format-1",
           "answer": "A-007/b",
           "correct": true,
@@ -193,6 +234,12 @@
           "id": "format-4",
           "answer": "abcXbca",
           "correct": true,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "format-5",
+          "answer": "ash: oat: plum: slate:",
+          "correct": false,
           "finish_reason": "stop"
         },
         {
@@ -218,13 +265,19 @@
           "answer": "18",
           "correct": true,
           "finish_reason": "stop"
+        },
+        {
+          "id": "math-5",
+          "answer": "7^5 = 16807\n16807 \u00f7 11 = 1527 with a remainder of 10.\n\nAlternatively, using modular arithmetic:\n$7^1 \\equiv 7 \\pmod{11}$\n$7^2 = 49 \\equiv 5 \\pmod{11}$\n$7^3 \\equiv 35 \\equiv 2 \\pmod{",
+          "correct": false,
+          "finish_reason": "length"
         }
       ]
     }
   ],
   "suite": {
-    "title": "Local Tasks v1",
-    "sha256": "ece376d12f64e4b41fef1aea19375d6aab389e5fd69562292b565faaf192ead0",
+    "title": "Local Tasks v2",
+    "sha256": "16808324884ec7473eb3a02c5f083e7220b3461bc607668875e83b584a4929f6",
     "chat_settings": {
       "temperature": 0,
       "seed": 42,

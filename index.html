@@ -21,8 +21,9 @@
       <p>Compare answer accuracy, generation speed, and memory on an 8 GiB GPU.</p>
       <ul class="specs" aria-label="Benchmark setup">
         <li>RTX 4060 <span>8 GiB VRAM</span></li>
+        <li>Core i9-14900K <span>CPU offload for larger models</span></li>
         <li>llama.cpp <span>Vulkan · 8K context</span></li>
-        <li>Local Tasks v1 <span id="task-total">24 scored tasks</span></li>
+        <li>Local Tasks v2 <span id="task-total">30 scored tasks</span></li>
       </ul>
     </div>
   </header>
@@ -43,7 +44,7 @@
           <tbody></tbody>
         </table>
       </div>
-      <p class="note" id="scope">Scores are correct answers over attempted tasks. Tool use and multimodal tasks are unmeasured. VRAM is sampled for the whole GPU, including desktop activity.</p>
+      <p class="note" id="scope">Scores are correct answers over attempted tasks. Tool use and multimodal tasks are unmeasured. GPU layers shows the offload count reported by llama.cpp. Peak VRAM includes desktop activity.</p>
     </section>
     <section id="inspection" hidden aria-labelledby="model-title">
       <div class="section-heading">
@@ -65,11 +66,11 @@
       <div class="methods">
         <article>
           <h3>Answer accuracy</h3>
-          <p>Four original tasks per category. Grading uses case-sensitive exact match after trimming outer whitespace and normalizing Unicode. This is a small diagnostic suite for these checkpoints. Coding tasks ask for program output. <a href="data/tasks.json">Inspect all prompts and answer keys.</a></p>
+          <p>Five original tasks per category. Grading uses case-sensitive exact match after trimming outer whitespace and normalizing Unicode. This is a small diagnostic suite for these checkpoints. Coding tasks ask for program output. <a href="data/tasks.json">Inspect all prompts and answer keys.</a></p>
         </article>
         <article>
           <h3>Runtime</h3>
-          <p>All model layers run on the same GPU. Speed and time to first token are medians of three 128-token completions after one warmup. The runtime readings use a separate fixed prompt at 8K context.</p>
+          <p>Models run on the same RTX 4060 and Core i9-14900K. Larger checkpoints can use system RAM and the CPU, so speed reflects that placement. The table reports the GPU layer count and checkpoint quantization. Speed and time to first token are medians of five 128-token completions after one warmup at 8K context.</p>
         </article>
         <article>
           <h3>Memory</h3>

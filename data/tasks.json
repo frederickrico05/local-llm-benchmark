@@ -1,29 +1,35 @@
 {
-  "title": "Local Tasks v1",
+  "title": "Local Tasks v2",
   "tasks": [
     {"id":"code-1","topic":"Coding","prompt":"In Python, what prints? a = [[0]] * 3; a[1].append(4); print(len(a[2]))","answer":"2"},
     {"id":"code-2","topic":"Coding","prompt":"In JavaScript, what prints? let a = [10, 2, 30]; a.sort(); console.log(a[1]);","answer":"2"},
     {"id":"code-3","topic":"Coding","prompt":"A PostgreSQL table t has column x with three rows containing NULL, 5, NULL. What does SELECT count(x) FROM t return?","answer":"1"},
     {"id":"code-4","topic":"Coding","prompt":"In Python 3, what integer prints? d = dict.fromkeys(['a','b'], []); d['a'].extend([1,2,3]); print(sum(d['b']))","answer":"6"},
+    {"id":"code-5","topic":"Coding","prompt":"In PostgreSQL, table a has id values 1, 2, 3; table b has id values 1, 1. For SELECT count(*), count(b.id) FROM a LEFT JOIN b ON a.id = b.id, give the two integers separated by one comma, no spaces.","answer":"4,2"},
     {"id":"reason-1","topic":"Reasoning","prompt":"Four jobs P, Q, R, S each start in a different slot. P ends before Q starts, R starts after Q, and S starts before P. Give the start order as four capital letters with no separators.","answer":"SPQR"},
     {"id":"reason-2","topic":"Reasoning","prompt":"Every jade token is heavy. Some heavy tokens are square. Must at least one jade token be square? Answer yes or no in lowercase.","answer":"no"},
     {"id":"reason-3","topic":"Reasoning","prompt":"Each of four faces reads A, D, 4, 7. Each card has one letter side and one digit side. To test 'if a card has a vowel on one side, then it has an even digit on the other', which cards must you turn over? Give the two faces as a letter followed by a digit, no space.","answer":"A7"},
     {"id":"reason-4","topic":"Reasoning","prompt":"Rina is older than Sol. Teo is younger than Rina but older than Uma. Sol is younger than Uma. Who is second oldest? Give only the name.","answer":"Teo"},
+    {"id":"reason-5","topic":"Reasoning","prompt":"A robot starts facing north. It turns right, right, left, moves forward 3 units, turns left, moves forward 2, turns right, and moves forward 4. Give its displacement as east,north using just two integers and a comma.","answer":"7,2"},
     {"id":"knowledge-1","topic":"Knowledge","prompt":"What is the chemical symbol for tungsten? Give only the symbol.","answer":"W"},
     {"id":"knowledge-2","topic":"Knowledge","prompt":"What is the SI unit of electrical capacitance? Answer with the lowercase unit name.","answer":"farad"},
     {"id":"knowledge-3","topic":"Knowledge","prompt":"Which planet has the shortest orbital period around the Sun? Give only the English name.","answer":"Mercury"},
     {"id":"knowledge-4","topic":"Knowledge","prompt":"What is the largest moon of Saturn? Give only its name.","answer":"Titan"},
+    {"id":"knowledge-5","topic":"Knowledge","prompt":"What is the chemical symbol for antimony? Give only the symbol.","answer":"Sb"},
     {"id":"lang-1","topic":"Multilingual","prompt":"Lengkapi kalimat dengan satu kata bahasa Indonesia dalam huruf kecil: Lawan kata 'mengurangi' adalah '…'.","answer":"menambah"},
     {"id":"lang-2","topic":"Multilingual","prompt":"En español, ¿qué día viene justo antes del jueves? Escribe solo el nombre del día en minúsculas, con su tilde si corresponde.","answer":"miércoles"},
     {"id":"lang-3","topic":"Multilingual","prompt":"En français, écris le féminin singulier de l'adjectif « heureux ». Donne seulement le mot, en minuscules.","answer":"heureuse"},
     {"id":"lang-4","topic":"Multilingual","prompt":"日本語で、「月曜日」の翌日を漢字で答えてください。曜日の名前だけを書いてください。","answer":"火曜日"},
+    {"id":"lang-5","topic":"Multilingual","prompt":"Schreibe den deutschen Plural des Nomens „Museum“. Gib nur das Wort mit korrekter Großschreibung aus.","answer":"Museen"},
     {"id":"format-1","topic":"Instruction following","prompt":"Output exactly the text A-007/b with its original letter case and punctuation.","answer":"A-007/b"},
     {"id":"format-2","topic":"Instruction following","prompt":"From red, teal, amber, navy, return only the words with four letters in reverse input order, separated by a vertical bar with no spaces.","answer":"navy|teal"},
     {"id":"format-3","topic":"Instruction following","prompt":"Output a JSON object with keys a and b in that order, values 2 and false respectively, using no spaces.","answer":"{\"a\":2,\"b\":false}"},
     {"id":"format-4","topic":"Instruction following","prompt":"Return the string abcabca after replacing only its second occurrence of the character a with uppercase X.","answer":"abcXbca"},
+    {"id":"format-5","topic":"Instruction following","prompt":"From slate, plum, ash, oat, output the three-letter words in alphabetical order, joined by a colon with no spaces.","answer":"ash:oat"},
     {"id":"math-1","topic":"Math","prompt":"A 240-unit price falls by 25%, then rises by 10% of the reduced price. Give the final amount as an integer.","answer":"198"},
     {"id":"math-2","topic":"Math","prompt":"A bag contains 4 red and 3 blue marbles. Two are drawn without replacement. What is the probability both are red? Give a reduced fraction with no spaces.","answer":"2/7"},
     {"id":"math-3","topic":"Math","prompt":"What is the smallest positive integer n such that n leaves remainder 2 when divided by 5 and remainder 3 when divided by 7? Give only the integer.","answer":"17"},
-    {"id":"math-4","topic":"Math","prompt":"What is the greatest common divisor of 252 and 198? Give only the integer.","answer":"18"}
+    {"id":"math-4","topic":"Math","prompt":"What is the greatest common divisor of 252 and 198? Give only the integer.","answer":"18"},
+    {"id":"math-5","topic":"Math","prompt":"What is the remainder when 7 to the fifth power is divided by 11? Give only the integer.","answer":"10"}
   ]
 }

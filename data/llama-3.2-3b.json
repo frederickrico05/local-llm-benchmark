@@ -1,5 +1,5 @@
 {
-  "recorded_at_utc": "2026-12-15T08:40:56.358883+00:00",
+  "recorded_at_utc": "2026-12-15T08:49:30.918577+00:00",
   "gpu": "NVIDIA GeForce RTX 4060",
   "gpu_total_mib": 8188,
   "driver": "615.78.08",
@@ -29,6 +29,7 @@
     "-lv",
     "4"
   ],
+  "offload": "full",
   "completion_settings": {
     "prompt": "Explain in ten short points how to monitor disk space on Linux.",
     "n_predict": 128,
@@ -45,32 +46,48 @@
       "context_tokens": 8192,
       "reserved_context_tokens": 8192,
       "offloaded_layers": 29,
+      "total_layers": 29,
+      "host_model_buffer_mib": {
+        "CPU_Mapped": 308.23
+      },
       "buffer_mib": {
         "model": 1918.35,
         "KV": 896.0,
         "compute": 80.01
       },
-      "baseline_gpu_mib": 1315,
-      "peak_sampled_gpu_mib": 4249,
-      "gpu_samples": 27,
+      "baseline_gpu_mib": 1221,
+      "peak_sampled_gpu_mib": 4156,
+      "gpu_samples": 40,
       "runs": [
         {
-          "first_token_ms": 30.91,
+          "first_token_ms": 31.21,
           "prompt_tokens": 15,
           "generated_tokens": 128,
-          "tokens_per_second": 110.67827481328487
+          "tokens_per_second": 111.22564530579608
         },
         {
-          "first_token_ms": 24.2,
+          "first_token_ms": 23.74,
           "prompt_tokens": 15,
           "generated_tokens": 128,
-          "tokens_per_second": 110.00414031331258
+          "tokens_per_second": 109.87337742110746
         },
         {
-          "first_token_ms": 23.41,
+          "first_token_ms": 27.32,
           "prompt_tokens": 15,
           "generated_tokens": 128,
-          "tokens_per_second": 109.01980039933868
+          "tokens_per_second": 107.81680312142379
+        },
+        {
+          "first_token_ms": 23.64,
+          "prompt_tokens": 15,
+          "generated_tokens": 128,
+          "tokens_per_second": 110.25224324249243
+        },
+        {
+          "first_token_ms": 23.49,
+          "prompt_tokens": 15,
+          "generated_tokens": 128,
+          "tokens_per_second": 110.48041582392726
         }
       ],
       "quality": [
@@ -99,6 +116,12 @@
           "finish_reason": "stop"
         },
         {
+          "id": "code-5",
+          "answer": "3,1",
+          "correct": false,
+          "finish_reason": "stop"
+        },
+        {
           "id": "reason-1",
           "answer": "SPQR",
           "correct": true,
@@ -119,6 +142,12 @@
         {
           "id": "reason-4",
           "answer": "Rina",
+          "correct": false,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "reason-5",
+          "answer": "1,2",
           "correct": false,
           "finish_reason": "stop"
         },
@@ -147,6 +176,12 @@
           "finish_reason": "stop"
         },
         {
+          "id": "knowledge-5",
+          "answer": "Sb",
+          "correct": true,
+          "finish_reason": "stop"
+        },
+        {
           "id": "lang-1",
           "answer": "menambah",
           "correct": true,
@@ -167,6 +202,12 @@
         {
           "id": "lang-4",
           "answer": "\u706b\u66dc\u65e5",
+          "correct": true,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "lang-5",
+          "answer": "Museen",
           "correct": true,
           "finish_reason": "stop"
         },
@@ -195,6 +236,12 @@
           "finish_reason": "stop"
         },
         {
+          "id": "format-5",
+          "answer": "ash:oat:plu",
+          "correct": false,
+          "finish_reason": "stop"
+        },
+        {
           "id": "math-1",
           "answer": "240 * 0.75 = 180\n180 * 1.10 = 198",
           "correct": false,
@@ -217,13 +264,19 @@
           "answer": "18",
           "correct": true,
           "finish_reason": "stop"
+        },
+        {
+          "id": "math-5",
+          "answer": "8",
+          "correct": false,
+          "finish_reason": "stop"
         }
       ]
     }
   ],
   "suite": {
-    "title": "Local Tasks v1",
-    "sha256": "ece376d12f64e4b41fef1aea19375d6aab389e5fd69562292b565faaf192ead0",
+    "title": "Local Tasks v2",
+    "sha256": "16808324884ec7473eb3a02c5f083e7220b3461bc607668875e83b584a4929f6",
     "chat_settings": {
       "temperature": 0,
       "seed": 42,
