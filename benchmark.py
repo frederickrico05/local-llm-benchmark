@@ -15,6 +15,8 @@ import time
 from urllib.error import URLError
 from urllib.request import Request, build_opener, ProxyHandler
 
+from evaluate import CHAT_SETTINGS, SYSTEM_PROMPT, evaluate, load_suite
+
 LOCAL_HTTP = build_opener(ProxyHandler({}))
 PROMPT = "Explain in ten short points how to monitor disk space on Linux."
 COMPLETION = {
@@ -86,7 +88,7 @@ def wait_until_ready(server, url):
     raise RuntimeError("llama-server exited or timed out during startup")
 
 
-def benchmark(args, device, context):
+def benchmark(args, device, context, suite):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
@@ -106,6 +108,11 @@ def benchmark(args, device, context):
                     wait_until_ready(server, url)
                     complete(url)
                     runs = [complete(url) for _ in range(args.runs)]
+                    stop.set()
+                    memory_samples = samples.result()
+                    if suite is not None:
+                        print(f"Scoring {len(suite['tasks'])} chat tasks", flush=True)
+                        quality = evaluate(LOCAL_HTTP, url, suite)
                 finally:
                     stop.set()
                     if server.poll() is None:
@@ -116,7 +123,6 @@ def benchmark(args, device, context):
                             server.kill()
         finally:
             stop.set()
-    memory_samples = samples.result()
     log = log_path.read_text(errors="replace")
     reserved = re.search(r"llama_context: n_ctx\s+= (\d+)", log)
     if not reserved:
@@ -137,6 +143,7 @@ def benchmark(args, device, context):
         "buffer_mib": {name: float(size) for name, size in buffers.items()},
         "baseline_gpu_mib": baseline, "peak_sampled_gpu_mib": max(memory_samples),
         "gpu_samples": len(memory_samples), "runs": runs,
+        **({"quality": quality} if suite is not None else {}),
     }
 
 
@@ -172,12 +179,17 @@ def main():
     parser.add_argument("--model", type=Path, required=True, help="Path to a local GGUF")
     parser.add_argument("--contexts", nargs="+", type=int, default=[8192, 65536])
     parser.add_argument("--runs", type=int, default=3, help="Measured requests per context")
+    parser.add_argument("--suite", type=Path, help="Optional exact-answer chat task set (one context)")
     now = datetime.now(timezone.utc)
     parser.add_argument("--output-dir", type=Path, default=Path("runs") / now.strftime("%Y%m%dT%H%M%S%fZ"))
     args = parser.parse_args()
     if args.runs < 1 or min(args.contexts) < 256 or len(set(args.contexts)) != len(args.contexts):
         parser.error("Use at least one measured run and distinct contexts of at least 256 tokens")
+    if args.suite and len(args.contexts) != 1:
+        parser.error("--suite requires one explicit context via --contexts")
     try:
+        suite_bytes = args.suite.read_bytes() if args.suite else None
+        suite = load_suite(suite_bytes) if suite_bytes is not None else None
         gpu_rows = command_output(
             "nvidia-smi", "--query-gpu=name,memory.total,driver_version",
             "--format=csv,noheader,nounits",
@@ -203,10 +215,15 @@ def main():
         "model": args.model.name, "model_sha256": checksum, "server_flags": SERVER_FLAGS,
         "completion_settings": COMPLETION, "warmups_per_context": 1, "results": [],
     }
+    if suite is not None:
+        report["suite"] = {
+            "title": suite["title"], "sha256": hashlib.sha256(suite_bytes).hexdigest(),
+            "chat_settings": CHAT_SETTINGS, "system_prompt": SYSTEM_PROMPT,
+        }
     for context in args.contexts:
         print(f"Benchmarking {context:,} reserved tokens on {gpu}", flush=True)
         try:
-            result = benchmark(args, device[1], context)
+            result = benchmark(args, device[1], context, suite)
         except (OSError, RuntimeError, ValueError, KeyError, subprocess.SubprocessError) as error:
             result = {"context_tokens": context, "error": str(error)}
             print(f"Failed: {error}. See {args.output_dir}/context-{context}.log", flush=True)

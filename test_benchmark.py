@@ -3,6 +3,7 @@ import unittest
 from unittest.mock import patch
 
 from benchmark import complete
+from evaluate import grade, load_suite
 
 
 class CompletionTests(unittest.TestCase):
@@ -27,3 +28,15 @@ class CompletionTests(unittest.TestCase):
         with patch("benchmark.LOCAL_HTTP.open", return_value=stream):
             with self.assertRaisesRegex(RuntimeError, "token count and timings"):
                 complete("http://127.0.0.1:1234")
+
+
+class EvaluationTests(unittest.TestCase):
+    def test_grading_preserves_case_and_internal_spacing(self):
+        self.assertTrue(grade("  mie\u0301rcoles\n", "miércoles"))
+        self.assertFalse(grade("A| b", "A|b"))
+        self.assertFalse(grade("a|b", "A|b"))
+
+    def test_duplicate_task_ids_fail_at_setup(self):
+        task = '{"id":"repeat","prompt":"Answer X","answer":"X"}'
+        with self.assertRaisesRegex(ValueError, "IDs must be unique"):
+            load_suite(f'{{"title":"Example","tasks":[{task},{task}]}}'.encode())

@@ -1,0 +1,23 @@
+[
+  {
+    "name": "Qwen 3.5 4B",
+    "publisher": "Qwen",
+    "license": "Apache 2.0",
+    "source": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/blob/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf",
+    "result": "data/qwen-3.5-4b.json"
+  },
+  {
+    "name": "Qwen 3.5 2B",
+    "publisher": "Qwen",
+    "license": "Apache 2.0",
+    "source": "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/blob/f6d5376be1edb4d416d56da11e5397a961aca8ae/Qwen3.5-2B-Q4_K_M.gguf",
+    "result": "data/qwen-3.5-2b.json"
+  },
+  {
+    "name": "Llama 3.2 3B Instruct",
+    "publisher": "Meta",
+    "license": "Llama 3.2 Community License",
+    "source": "https://huggingface.co/bartowski/Llama-3.2-3B-Instruct-GGUF/blob/5ab33fa94d1d04e903623ae72c95d1696f09f9e8/Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+    "result": "data/llama-3.2-3b.json"
+  }
+]
