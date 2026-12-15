@@ -1,0 +1,293 @@
+{
+  "recorded_at_utc": "2026-12-15T09:05:06.409870+00:00",
+  "gpu": "NVIDIA GeForce RTX 4060",
+  "gpu_total_mib": 8188,
+  "driver": "615.78.08",
+  "device": "Vulkan0",
+  "server_version": "version: 0.8.0-dev (build 11981, commit da6c30ade)\nbuilt with GNU 11.4.0 for Linux x86_64",
+  "model": "Mistral-7B-Instruct-v0.3-Q4_K_M.gguf",
+  "model_sha256": "1270d22c0fbb3d092fb725d4d96c457b7b687a5f5a715abe1e818da303e562b6",
+  "server_flags": [
+    "-ngl",
+    "auto",
+    "--fit",
+    "on",
+    "--fit-target",
+    "1024",
+    "-np",
+    "1",
+    "-b",
+    "512",
+    "-ub",
+    "512",
+    "-fa",
+    "on",
+    "--cache-type-k",
+    "f16",
+    "--cache-type-v",
+    "f16",
+    "--reasoning-budget",
+    "0",
+    "-lv",
+    "4"
+  ],
+  "offload": "fit",
+  "completion_settings": {
+    "prompt": "Explain in ten short points how to monitor disk space on Linux.",
+    "n_predict": 128,
+    "temperature": 0,
+    "seed": 42,
+    "cache_prompt": false,
+    "ignore_eos": true,
+    "stream": true,
+    "return_tokens": true
+  },
+  "warmups_per_context": 1,
+  "results": [
+    {
+      "context_tokens": 8192,
+      "reserved_context_tokens": 8192,
+      "offloaded_layers": 33,
+      "total_layers": 33,
+      "host_model_buffer_mib": {
+        "CPU_Mapped": 72.0
+      },
+      "buffer_mib": {
+        "model": 4097.52,
+        "KV": 1024.0,
+        "compute": 124.01
+      },
+      "baseline_gpu_mib": 1206,
+      "peak_sampled_gpu_mib": 6504,
+      "gpu_samples": 80,
+      "runs": [
+        {
+          "first_token_ms": 62.44,
+          "prompt_tokens": 15,
+          "generated_tokens": 128,
+          "tokens_per_second": 50.98487114276366
+        },
+        {
+          "first_token_ms": 53.9,
+          "prompt_tokens": 15,
+          "generated_tokens": 128,
+          "tokens_per_second": 51.38735749618135
+        },
+        {
+          "first_token_ms": 53.78,
+          "prompt_tokens": 15,
+          "generated_tokens": 128,
+          "tokens_per_second": 51.38816842047337
+        },
+        {
+          "first_token_ms": 53.21,
+          "prompt_tokens": 15,
+          "generated_tokens": 128,
+          "tokens_per_second": 51.446538944219796
+        },
+        {
+          "first_token_ms": 53.64,
+          "prompt_tokens": 15,
+          "generated_tokens": 128,
+          "tokens_per_second": 51.36528523709123
+        }
+      ],
+      "quality": [
+        {
+          "id": "code-1",
+          "answer": " 0",
+          "correct": false,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "code-2",
+          "answer": " The code sorts the array in ascending order, so after sorting, the array becomes [2, 10, 30]. Therefore, the output of console.log(a[1]) will be 10.",
+          "correct": false,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "code-3",
+          "answer": " 2\n\nThis is because the COUNT function in SQL counts non-NULL values. In this case, it will count the 5 and the second NULL as it is considered as an implicitly NULL, resulting in a count of 2.",
+          "correct": false,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "code-4",
+          "answer": " 0",
+          "correct": false,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "code-5",
+          "answer": " 4, 2",
+          "correct": false,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "reason-1",
+          "answer": " PRQS",
+          "correct": false,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "reason-2",
+          "answer": " yes",
+          "correct": false,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "reason-3",
+          "answer": " AD, D4",
+          "correct": false,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "reason-4",
+          "answer": " Teo",
+          "correct": true,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "reason-5",
+          "answer": " 2,3",
+          "correct": false,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "knowledge-1",
+          "answer": " W",
+          "correct": true,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "knowledge-2",
+          "answer": " farad (F)",
+          "correct": false,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "knowledge-3",
+          "answer": " Mercury",
+          "correct": true,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "knowledge-4",
+          "answer": " Titan",
+          "correct": true,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "knowledge-5",
+          "answer": " Sb",
+          "correct": true,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "lang-1",
+          "answer": " meningkatkan",
+          "correct": false,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "lang-2",
+          "answer": " mi\u00e9rcoles",
+          "correct": true,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "lang-3",
+          "answer": " heureuse",
+          "correct": true,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "lang-4",
+          "answer": " \u706b\u66dc\u65e5",
+          "correct": true,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "lang-5",
+          "answer": " Museum (Plural: Museen)",
+          "correct": false,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "format-1",
+          "answer": " A-007/b",
+          "correct": true,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "format-2",
+          "answer": " Navy|Amber",
+          "correct": false,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "format-3",
+          "answer": " {\"a\":2,\"b\":false}",
+          "correct": true,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "format-4",
+          "answer": " abcabXca",
+          "correct": false,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "format-5",
+          "answer": " ASH:PLU:OAT",
+          "correct": false,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "math-1",
+          "answer": " 168",
+          "correct": false,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "math-2",
+          "answer": " 5/17",
+          "correct": false,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "math-3",
+          "answer": " 35\n\nThis number is found by using the Chinese Remainder Theorem. Here, we have two congruences:\n\n1. n \u2261 2 (mod 5)\n2. n \u2261 3 (mod 7)\n\nThe least positive integer n that satisfies both congruences is 35.",
+          "correct": false,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "math-4",
+          "answer": " 66",
+          "correct": false,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "math-5",
+          "answer": " 3",
+          "correct": false,
+          "finish_reason": "stop"
+        }
+      ]
+    }
+  ],
+  "suite": {
+    "title": "Local Tasks v2",
+    "sha256": "16808324884ec7473eb3a02c5f083e7220b3461bc607668875e83b584a4929f6",
+    "chat_settings": {
+      "temperature": 0,
+      "seed": 42,
+      "max_tokens": 96,
+      "cache_prompt": false,
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    },
+    "system_prompt": "Return only the requested answer. No explanation, quotes, or markdown unless required."
+  }
+}

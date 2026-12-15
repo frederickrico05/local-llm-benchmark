@@ -35,5 +35,13 @@
     "quantization": "QAT Q4_0",
     "source": "https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf/blob/4b4a2c1d584be7264f87aac328a1bc739ce81b6c/gemma-4-E4B_q4_0-it.gguf",
     "result": "data/gemma-4-e4b.json"
+  },
+  {
+    "name": "Mistral 7B Instruct v0.3",
+    "publisher": "Mistral AI",
+    "license": "Apache 2.0",
+    "source": "https://huggingface.co/bartowski/Mistral-7B-Instruct-v0.3-GGUF/blob/61fd4167fff3ab01ee1cfe0da183fa27a944db48/Mistral-7B-Instruct-v0.3-Q4_K_M.gguf",
+    "result": "data/mistral-7b.json",
+    "quantization": "Q4_K_M"
   }
 ]
