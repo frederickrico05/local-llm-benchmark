@@ -24,6 +24,8 @@ const median = (values) => {
 };
 let models = [];
 let selected;
+let activeDevice;
+let deviceRequest;
 let sortKey = "overall";
 let descending = true;
 
@@ -34,16 +36,20 @@ function element(tag, text, className) {
   return node;
 }
 
-async function loadJson(path) {
-  const response = await fetch(path);
+async function loadJson(path, signal) {
+  const response = await fetch(path, { signal });
   if (!response.ok) throw new Error(`HTTP ${response.status} loading ${path}`);
   return response.json();
 }
 
-function summarize(entry, report, tasks) {
+function summarize(entry, report, suite, device) {
   const result = report.results.find((run) => run.reserved_context_tokens === 8192);
+  if (report.gpu !== device.gpu || report.suite?.title !== suite.title
+      || result?.quality?.length !== suite.tasks.length || result?.runs?.length !== 5) {
+    throw new Error(`${entry.name} has a mismatched device, task suite, or benchmark protocol`);
+  }
   const answers = new Map(result.quality.map((answer) => [answer.id, answer]));
-  const audited = tasks.map((task) => ({ ...task, ...answers.get(task.id), expected: task.answer }));
+  const audited = suite.tasks.map((task) => ({ ...task, ...answers.get(task.id), expected: task.answer }));
   const counts = Object.fromEntries(scoreColumns.map(([topic]) => [topic, { correct: 0, total: 0 }]));
   for (const task of audited) {
     if (typeof task.correct !== "boolean") throw new Error(`Missing result for ${task.id}`);
@@ -180,10 +186,10 @@ function inspect(model, focus = false) {
 }
 
 function downloadCsv() {
-  const fields = ["Model", "Score", ...scoreColumns.map(([key]) => key),
+  const fields = ["Device", "GPU", "CPU", "Model", "Score", ...scoreColumns.map(([key]) => key),
     "GPU layers", "Host model (MiB)", "Quantization", "Tok/s", "TTFT (ms)", "Peak GPU (MiB)", "License", "Checkpoint"];
   const rows = models.map((model) => [
-    model.name, `${model.correct}/${model.audited.length}`,
+    activeDevice.label, activeDevice.gpu, activeDevice.cpu, model.name, `${model.correct}/${model.audited.length}`,
     ...scoreColumns.map(([key]) => `${model.counts[key].correct}/${model.counts[key].total}`),
     model.gpuLayers, model.hostModelMiB.toFixed(2), model.quantization ?? "Q4_K_M", model.speed.toFixed(2), model.latency.toFixed(1),
     model.peak, model.license, model.source,
@@ -192,16 +198,78 @@ function downloadCsv() {
   const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
   const link = document.createElement("a");
   link.href = url;
-  link.download = "local-llm-leaderboard.csv";
+  link.download = `local-llm-leaderboard-${activeDevice.id}.csv`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function renderDeviceSpecs(device, report, suite) {
+  const memory = report.gpu_total_mib;
+  const gib = Math.round(memory / 1024);
+  const vram = Math.abs(memory - gib * 1024) < 64 ? `${gib} GiB VRAM` : `${memory} MiB VRAM`;
+  const backend = report.device.replace(/\d+$/, "");
+  const specs = [
+    [device.gpu.replace(/^NVIDIA GeForce /, ""), `${vram} · Driver ${report.driver}`],
+    [device.cpu, "Host CPU"],
+    ["llama.cpp", `${backend} · 8K context`],
+    [suite.title, `${suite.tasks.length} scored tasks`],
+  ];
+  byId("device-specs").replaceChildren(...specs.map(([label, detail]) => {
+    const item = element("li", label);
+    item.append(element("span", detail));
+    return item;
+  }));
+}
+
+async function showDevice(device, suite) {
+  deviceRequest?.abort();
+  deviceRequest = new AbortController();
+  const { signal } = deviceRequest;
+  byId("models").hidden = true;
+  byId("inspection").hidden = true;
+  byId("export").disabled = true;
+  byId("device-specs").replaceChildren();
+  byId("status").textContent = `Loading results for ${device.label}…`;
+  try {
+    const index = await loadJson(device.models, signal);
+    const results = await Promise.all(index.map(async (entry) => (
+      summarize(entry, await loadJson(entry.result, signal), suite, device)
+    )));
+    if (signal.aborted) return;
+    if (!results.length) throw new Error("This device has no published model results");
+    activeDevice = device;
+    models = results;
+    byId("topic").value = "";
+    renderDeviceSpecs(device, models[0].report, suite);
+    inspect(models.reduce((best, model) => model.overall > best.overall ? model : best));
+    byId("models").hidden = false;
+    byId("export").disabled = false;
+    byId("status").textContent = "";
+  } catch (error) {
+    if (!signal.aborted) byId("status").textContent = `Could not load results for ${device.label}. ${error.message}`;
+  }
+}
+
 async function start() {
-  const [suite, index] = await Promise.all([loadJson("data/tasks.json"), loadJson("data/models.json")]);
-  models = await Promise.all(index.map(async (entry) => summarize(entry, await loadJson(entry.result), suite.tasks)));
-  if (!models.length) throw new Error("The benchmark has no model results");
-  byId("task-total").textContent = `${suite.tasks.length} scored tasks`;
+  const [suite, devices] = await Promise.all([loadJson("data/tasks.json"), loadJson("data/devices.json")]);
+  if (!devices.length) throw new Error("No benchmark devices are listed");
+  const selector = byId("device");
+  for (const device of devices) {
+    const option = element("option", device.label);
+    option.value = device.id;
+    selector.append(option);
+  }
+  const url = new URL(location.href);
+  const selectedDevice = devices.find((device) => device.id === url.searchParams.get("device")) ?? devices[0];
+  selector.value = selectedDevice.id;
+  selector.disabled = false;
+  selector.addEventListener("change", () => {
+    const device = devices.find((item) => item.id === selector.value);
+    const nextUrl = new URL(location.href);
+    nextUrl.searchParams.set("device", device.id);
+    history.replaceState(null, "", nextUrl);
+    showDevice(device, suite);
+  });
   for (const [topic] of scoreColumns) {
     const option = element("option", topic);
     option.value = topic;
@@ -209,11 +277,8 @@ async function start() {
   }
   byId("topic").addEventListener("change", renderAnswers);
   byId("export").addEventListener("click", downloadCsv);
-  byId("export").disabled = false;
   renderHeader();
-  inspect(models.reduce((best, model) => model.overall > best.overall ? model : best));
-  byId("models").hidden = false;
-  byId("status").textContent = "";
+  await showDevice(selectedDevice, suite);
 }
 
 start().catch((error) => {

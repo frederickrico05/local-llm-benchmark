@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Compare locally measured model speed, VRAM, and task results on an RTX 4060.">
+  <meta name="description" content="Compare locally measured model speed, VRAM, and task results by device.">
   <title>Local LLM Benchmark</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
@@ -18,13 +18,8 @@
         <a class="source" href="https://github.com/frederickrico05/local-llm-benchmark">GitHub ↗</a>
       </nav>
       <h1>Local LLM Benchmark</h1>
-      <p>Compare answer accuracy, generation speed, and memory on an 8 GiB GPU.</p>
-      <ul class="specs" aria-label="Benchmark setup">
-        <li>RTX 4060 <span>8 GiB VRAM</span></li>
-        <li>Core i9-14900K <span>CPU offload for larger models</span></li>
-        <li>llama.cpp <span>Vulkan · 8K context</span></li>
-        <li>Local Tasks v2 <span id="task-total">30 scored tasks</span></li>
-      </ul>
+      <p>Compare local model accuracy, generation speed, and memory across benchmarked devices.</p>
+      <ul class="specs" id="device-specs" aria-label="Selected device and benchmark setup"></ul>
     </div>
   </header>
   <main class="wrap">
@@ -34,7 +29,11 @@
           <h2>Model leaderboard</h2>
           <p>Sort by a metric or select a model to inspect its answers.</p>
         </div>
-        <button type="button" id="export" disabled>Download CSV</button>
+        <div class="device-controls">
+          <label for="device">Device</label>
+          <select id="device" aria-controls="models" disabled></select>
+          <button type="button" id="export" disabled>Download CSV</button>
+        </div>
       </div>
       <p id="status" role="status">Loading benchmark results…</p>
       <div class="table-scroll" role="region" aria-label="Model comparison, scroll for more columns" tabindex="0">
@@ -70,7 +69,7 @@
         </article>
         <article>
           <h3>Runtime</h3>
-          <p>Models run on the same RTX 4060 and Core i9-14900K. Larger checkpoints can use system RAM and the CPU, so speed reflects that placement. The table reports the GPU layer count and checkpoint quantization. Speed and time to first token are medians of five 128-token completions after one warmup at 8K context.</p>
+          <p>Each device view shows results measured on that GPU and CPU. Larger checkpoints can use system RAM and the CPU, so speed reflects that placement. The table reports the GPU layer count and checkpoint quantization. Speed and time to first token are medians of five 128-token completions after one warmup at 8K context.</p>
         </article>
         <article>
           <h3>Memory</h3>

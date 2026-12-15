@@ -1,4 +1,7 @@
+import hashlib
 import io
+import json
+from pathlib import Path
 import unittest
 from unittest.mock import patch
 
@@ -53,3 +56,31 @@ Vulkan_Host compute buffer size = 7.00 MiB"""
         self.assertEqual(read_buffers(log, "Vulkan0"), (
             {"model": 400, "KV": 42}, {"CPU_Mapped": 1000},
         ))
+
+
+class PublishedDeviceTests(unittest.TestCase):
+    def test_device_manifests_match_their_benchmark_reports(self):
+        docs = Path(__file__).parent / "docs"
+        suite_bytes = (docs / "data/tasks.json").read_bytes()
+        suite_hash = hashlib.sha256(suite_bytes).hexdigest()
+        tasks = json.loads(suite_bytes)["tasks"]
+        task_ids = {task["id"] for task in tasks}
+        devices = json.loads((docs / "data/devices.json").read_text())
+        self.assertTrue(devices)
+        self.assertEqual(len({device["id"] for device in devices}), len(devices))
+        seen_reports = set()
+        for device in devices:
+            entries = json.loads((docs / device["models"]).read_text())
+            self.assertTrue(entries, device["id"])
+            for entry in entries:
+                with self.subTest(device=device["id"], result=entry["result"]):
+                    report_path = (docs / entry["result"]).resolve()
+                    self.assertNotIn(report_path, seen_reports)
+                    seen_reports.add(report_path)
+                    report = json.loads(report_path.read_text())
+                    self.assertEqual(report["gpu"], device["gpu"])
+                    self.assertEqual(report["suite"]["sha256"], suite_hash)
+                    run = next(run for run in report["results"] if run.get("reserved_context_tokens") == 8192)
+                    self.assertEqual(len(run["runs"]), 5)
+                    self.assertEqual(len(run["quality"]), len(task_ids))
+                    self.assertEqual({item["id"] for item in run["quality"]}, task_ids)

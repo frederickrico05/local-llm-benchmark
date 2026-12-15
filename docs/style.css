@@ -73,6 +73,16 @@ tr > :last-child { padding-right: .875rem; }
 .score { font-variant-numeric: tabular-nums; font-weight: 650; color: var(--accent); }
 .overall { display: inline-block; background: var(--accent-fill); padding: .175rem .5rem; border-radius: .25rem; }
 .missing { color: var(--muted); }
+.device-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .625rem;
+  max-width: 100%;
+  font-size: .875rem;
+}
+.device-controls label { font-weight: 650; }
+.device-controls select { max-width: min(22rem, 100%); }
 .audit-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .625rem; margin-bottom: .875rem; font-size: .875rem; }
 .audit-controls label { font-weight: 650; }
 #answers { border: 1px solid var(--line); border-radius: .5rem; background: var(--surface); }

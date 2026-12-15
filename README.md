@@ -1,12 +1,12 @@
 # Local LLM Benchmark
 
-Compare local model accuracy, generation speed, and memory on an RTX 4060 with 8 GiB. The leaderboard covers 9 quantized checkpoints, with inspectable answers and downloadable results.
+Compare local model accuracy, generation speed, and memory by device. Choose a machine in the leaderboard to view its hardware, measured checkpoints, answers, and CSV. The first device, an RTX 4060 with 8 GiB, has nine checkpoints.
 
 [Open the live leaderboard](https://frederickrico05.github.io/local-llm-benchmark/)
 
 ![Leaderboard showing models and their per-category scores, latency, speed and VRAM](results/leaderboard-preview.png)
 
-## Model leaderboard
+## RTX 4060 model leaderboard
 
 | Model | Quantization | GPU layers | Exact-match score | Tok/s | First token | Sampled peak VRAM | Data |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
@@ -20,7 +20,7 @@ Compare local model accuracy, generation speed, and memory on an RTX 4060 with 8
 | Qwen 3.5 2B | Q4_K_M | 25/25 | 14/30 | 139.96 | 29.6 ms | 2,663 MiB | [JSON](docs/data/qwen-3.5-2b.json) |
 | Mistral 7B Instruct v0.3 | Q4_K_M | 33/33 | 10/30 | 51.39 | 53.8 ms | 6,504 MiB | [JSON](docs/data/mistral-7b.json) |
 
-Each model answered the same [30 original tasks](docs/data/tasks.json) across coding, reasoning, knowledge, multilingual ability, instruction following, and math. Each category has five tasks. Each category has five tasks. Each category has five tasks. Each category has five tasks. Each category has five tasks. Each category has five tasks. Scores describe this task set. The coding tasks test program-output prediction. Tool use and vision are unmeasured.
+Each model answered the same [30 original tasks](docs/data/tasks.json) across coding, reasoning, knowledge, multilingual ability, instruction following, and math. Each category has five tasks. Scores describe this task set. The coding tasks test program-output prediction. Tool use and vision are unmeasured.
 
 The runtime columns come from a separate fixed prompt at 8K context, with one warmup and five measured completions. GPU layers reports llama.cpp’s offloaded and total layer counts. Host model buffers include memory-mapped weights and report allocation size. Check these allocations alongside the layer count when assessing CPU/GPU placement. Peak VRAM is sampled across the whole GPU, including desktop activity.
 
@@ -64,6 +64,14 @@ python3 benchmark.py \
 For checkpoints that exceed available VRAM, pass `--offload fit` to let llama.cpp fit GPU layers with a 1 GiB margin. The report records the selected mode, layer counts, and host model buffers. Check runtime flags in each JSON when reproducing a published row.
 
 The result records the task-set and model hashes, chat settings, model answers, and correctness alongside runtime measurements. [Pinned model checkpoints](docs/data/models.json)
+
+## Add results from another device
+
+1. Run the task-score command on the new device with the same task file, 8K context, and five timed runs. Keep the model hash and llama.cpp build consistent when measuring the same checkpoint across machines.
+2. Copy each completed `results.json` into `docs/data/<device-id>/<model>.json`. Create `docs/data/<device-id>/models.json` using [the original model list](docs/data/models.json) as a template. Include the checkpoints you measured on that device and set each `result` to its path relative to `docs/`, such as `data/second-pc/qwen-3.5-4b.json`.
+3. Append an entry to [the device list](docs/data/devices.json). Give it a unique ID, a display label, its CPU, the exact `gpu` string from the run JSON, and its model list path. Run `python3 -m unittest -v` to verify that the reports match the listed device and benchmark protocol.
+
+The site builds the dropdown from the device list. A URL with `?device=second-pc` opens that device directly. CSV exports include the device, GPU, and CPU.
 
 ## How to read the results
 
