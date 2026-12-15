@@ -1,0 +1,113 @@
+{
+  "recorded_at_utc": "2026-12-15T08:31:23.377868+00:00",
+  "gpu": "NVIDIA GeForce RTX 4060",
+  "gpu_total_mib": 8188,
+  "driver": "615.78.08",
+  "device": "Vulkan0",
+  "server_version": "version: 0.8.0-dev (build 11981, commit da6c30ade)\nbuilt with GNU 11.4.0 for Linux x86_64",
+  "model": "Qwen3.5-4B-Q4_K_M.gguf",
+  "model_sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+  "server_flags": [
+    "-ngl",
+    "99",
+    "--fit",
+    "off",
+    "-np",
+    "1",
+    "-b",
+    "512",
+    "-ub",
+    "512",
+    "-fa",
+    "on",
+    "--cache-type-k",
+    "f16",
+    "--cache-type-v",
+    "f16",
+    "--reasoning-budget",
+    "0",
+    "-lv",
+    "4"
+  ],
+  "completion_settings": {
+    "prompt": "Explain in ten short points how to monitor disk space on Linux.",
+    "n_predict": 128,
+    "temperature": 0,
+    "seed": 42,
+    "cache_prompt": false,
+    "ignore_eos": true,
+    "stream": true,
+    "return_tokens": true
+  },
+  "warmups_per_context": 1,
+  "results": [
+    {
+      "context_tokens": 8192,
+      "reserved_context_tokens": 8192,
+      "offloaded_layers": 33,
+      "buffer_mib": {
+        "model": 2603.5,
+        "KV": 256.0,
+        "RS": 50.25,
+        "compute": 87.02
+      },
+      "baseline_gpu_mib": 1226,
+      "peak_sampled_gpu_mib": 4275,
+      "gpu_samples": 39,
+      "runs": [
+        {
+          "first_token_ms": 104.19,
+          "prompt_tokens": 14,
+          "generated_tokens": 128,
+          "tokens_per_second": 71.09011371619371
+        },
+        {
+          "first_token_ms": 67.15,
+          "prompt_tokens": 14,
+          "generated_tokens": 128,
+          "tokens_per_second": 70.6347056674062
+        },
+        {
+          "first_token_ms": 63.55,
+          "prompt_tokens": 14,
+          "generated_tokens": 128,
+          "tokens_per_second": 71.51388129484047
+        }
+      ]
+    },
+    {
+      "context_tokens": 65536,
+      "reserved_context_tokens": 65536,
+      "offloaded_layers": 33,
+      "buffer_mib": {
+        "model": 2603.5,
+        "KV": 2048.0,
+        "RS": 50.25,
+        "compute": 143.02
+      },
+      "baseline_gpu_mib": 1226,
+      "peak_sampled_gpu_mib": 6121,
+      "gpu_samples": 41,
+      "runs": [
+        {
+          "first_token_ms": 107.78,
+          "prompt_tokens": 14,
+          "generated_tokens": 128,
+          "tokens_per_second": 69.77910791531343
+        },
+        {
+          "first_token_ms": 64.45,
+          "prompt_tokens": 14,
+          "generated_tokens": 128,
+          "tokens_per_second": 69.2210128832841
+        },
+        {
+          "first_token_ms": 65.17,
+          "prompt_tokens": 14,
+          "generated_tokens": 128,
+          "tokens_per_second": 70.13428229987431
+        }
+      ]
+    }
+  ]
+}
