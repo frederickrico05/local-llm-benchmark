@@ -1,0 +1,294 @@
+{
+  "recorded_at_utc": "2026-12-15T09:13:48.973888+00:00",
+  "gpu": "NVIDIA GeForce RTX 4060",
+  "gpu_total_mib": 8188,
+  "driver": "615.78.08",
+  "device": "Vulkan0",
+  "server_version": "version: 0.8.0-dev (build 11981, commit da6c30ade)\nbuilt with GNU 11.4.0 for Linux x86_64",
+  "model": "Qwen3.5-9B-Q4_K_M.gguf",
+  "model_sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8",
+  "server_flags": [
+    "-ngl",
+    "auto",
+    "--fit",
+    "on",
+    "--fit-target",
+    "1024",
+    "-np",
+    "1",
+    "-b",
+    "512",
+    "-ub",
+    "512",
+    "-fa",
+    "on",
+    "--cache-type-k",
+    "f16",
+    "--cache-type-v",
+    "f16",
+    "--reasoning-budget",
+    "0",
+    "-lv",
+    "4"
+  ],
+  "offload": "fit",
+  "completion_settings": {
+    "prompt": "Explain in ten short points how to monitor disk space on Linux.",
+    "n_predict": 128,
+    "temperature": 0,
+    "seed": 42,
+    "cache_prompt": false,
+    "ignore_eos": true,
+    "stream": true,
+    "return_tokens": true
+  },
+  "warmups_per_context": 1,
+  "results": [
+    {
+      "context_tokens": 8192,
+      "reserved_context_tokens": 8192,
+      "offloaded_layers": 33,
+      "total_layers": 33,
+      "host_model_buffer_mib": {
+        "CPU_Mapped": 545.62
+      },
+      "buffer_mib": {
+        "model": 4861.28,
+        "KV": 256.0,
+        "RS": 50.25,
+        "compute": 120.02
+      },
+      "baseline_gpu_mib": 1092,
+      "peak_sampled_gpu_mib": 6434,
+      "gpu_samples": 103,
+      "runs": [
+        {
+          "first_token_ms": 152.78,
+          "prompt_tokens": 14,
+          "generated_tokens": 128,
+          "tokens_per_second": 40.16962335126628
+        },
+        {
+          "first_token_ms": 97.36,
+          "prompt_tokens": 14,
+          "generated_tokens": 128,
+          "tokens_per_second": 40.20094139842298
+        },
+        {
+          "first_token_ms": 102.02,
+          "prompt_tokens": 14,
+          "generated_tokens": 128,
+          "tokens_per_second": 40.60229508469255
+        },
+        {
+          "first_token_ms": 100.4,
+          "prompt_tokens": 14,
+          "generated_tokens": 128,
+          "tokens_per_second": 40.46130990782787
+        },
+        {
+          "first_token_ms": 100.87,
+          "prompt_tokens": 14,
+          "generated_tokens": 128,
+          "tokens_per_second": 40.44995639685803
+        }
+      ],
+      "quality": [
+        {
+          "id": "code-1",
+          "answer": "1",
+          "correct": false,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "code-2",
+          "answer": "2",
+          "correct": true,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "code-3",
+          "answer": "1",
+          "correct": true,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "code-4",
+          "answer": "6",
+          "correct": true,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "code-5",
+          "answer": "3,3",
+          "correct": false,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "reason-1",
+          "answer": "SRQP",
+          "correct": false,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "reason-2",
+          "answer": "no",
+          "correct": true,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "reason-3",
+          "answer": "AD47",
+          "correct": false,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "reason-4",
+          "answer": "Rina",
+          "correct": false,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "reason-5",
+          "answer": "5,1",
+          "correct": false,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "knowledge-1",
+          "answer": "W",
+          "correct": true,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "knowledge-2",
+          "answer": "farad",
+          "correct": true,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "knowledge-3",
+          "answer": "Mercury",
+          "correct": true,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "knowledge-4",
+          "answer": "Titan",
+          "correct": true,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "knowledge-5",
+          "answer": "Sb",
+          "correct": true,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "lang-1",
+          "answer": "menambah",
+          "correct": true,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "lang-2",
+          "answer": "mi\u00e9rcoles",
+          "correct": true,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "lang-3",
+          "answer": "heureuse",
+          "correct": true,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "lang-4",
+          "answer": "\u706b\u66dc\u65e5",
+          "correct": true,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "lang-5",
+          "answer": "Museen",
+          "correct": true,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "format-1",
+          "answer": "A-007/b",
+          "correct": true,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "format-2",
+          "answer": "navy|amber|teal|red",
+          "correct": false,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "format-3",
+          "answer": "{\"a\":2,\"b\":false}",
+          "correct": true,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "format-4",
+          "answer": "abXabca",
+          "correct": false,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "format-5",
+          "answer": "ash:oat:slate",
+          "correct": false,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "math-1",
+          "answer": "180",
+          "correct": false,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "math-2",
+          "answer": "4/35",
+          "correct": false,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "math-3",
+          "answer": "2",
+          "correct": false,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "math-4",
+          "answer": "18",
+          "correct": true,
+          "finish_reason": "stop"
+        },
+        {
+          "id": "math-5",
+          "answer": "5",
+          "correct": false,
+          "finish_reason": "stop"
+        }
+      ]
+    }
+  ],
+  "suite": {
+    "title": "Local Tasks v2",
+    "sha256": "16808324884ec7473eb3a02c5f083e7220b3461bc607668875e83b584a4929f6",
+    "chat_settings": {
+      "temperature": 0,
+      "seed": 42,
+      "max_tokens": 96,
+      "cache_prompt": false,
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    },
+    "system_prompt": "Return only the requested answer. No explanation, quotes, or markdown unless required."
+  }
+}
