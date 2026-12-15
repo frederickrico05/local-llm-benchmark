@@ -24,7 +24,7 @@ COMPLETION = {
     "cache_prompt": False, "ignore_eos": True, "stream": True, "return_tokens": True,
 }
 SERVER_FLAGS = [
-    "-ngl", "99", "--fit", "off", "-np", "1", "-b", "512", "-ub", "512",
+    "-np", "1", "-b", "512", "-ub", "512",
     "-fa", "on", "--cache-type-k", "f16", "--cache-type-v", "f16",
     "--reasoning-budget", "0", "-lv", "4",
 ]
@@ -88,14 +88,14 @@ def wait_until_ready(server, url):
     raise RuntimeError("llama-server exited or timed out during startup")
 
 
-def benchmark(args, device, context, suite):
+def benchmark(args, device, context, suite, server_flags):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
     url = f"http://127.0.0.1:{port}"
     command = [
         str(args.server.resolve()), "-m", str(args.model.resolve()), "--device", device,
-        "-c", str(context), "--host", "127.0.0.1", "--port", str(port), *SERVER_FLAGS,
+        "-c", str(context), "--host", "127.0.0.1", "--port", str(port), *server_flags,
     ]
     log_path = args.output_dir / f"context-{context}.log"
     baseline = gpu_memory()
@@ -128,8 +128,10 @@ def benchmark(args, device, context, suite):
     if not reserved:
         raise RuntimeError("The server log did not report its reserved context size")
     offload = re.search(r"offloaded (\d+)/(\d+) layers to GPU", log)
-    if not offload or offload[1] != offload[2] or int(offload[1]) == 0:
-        raise RuntimeError("The server did not confirm full GPU offload")
+    if not offload or int(offload[1]) == 0:
+        raise RuntimeError("The server did not report any GPU-offloaded layers")
+    if args.offload == "full" and offload[1] != offload[2]:
+        raise RuntimeError("The server did not confirm full GPU layer offload")
     # shortcut: b11981 log format, update the patterns when testing another build.
     buffers = dict(re.findall(
         rf"\b{re.escape(device)}\s+(model|KV|RS|compute) buffer size\s*=\s*([\d.]+) MiB",
@@ -137,9 +139,11 @@ def benchmark(args, device, context, suite):
     ))
     if not {"model", "KV", "compute"}.issubset(buffers):
         raise RuntimeError("The server log did not report the expected GPU buffers")
+    host_buffers = re.findall(r"\b(CPU(?:_\w+)?|Vulkan_Host)\s+model buffer size\s*=\s*([\d.]+) MiB", log)
     return {
         "context_tokens": context, "reserved_context_tokens": int(reserved[1]),
-        "offloaded_layers": int(offload[1]),
+        "offloaded_layers": int(offload[1]), "total_layers": int(offload[2]),
+        "host_model_buffer_mib": {name: float(size) for name, size in host_buffers},
         "buffer_mib": {name: float(size) for name, size in buffers.items()},
         "baseline_gpu_mib": baseline, "peak_sampled_gpu_mib": max(memory_samples),
         "gpu_samples": len(memory_samples), "runs": runs,
@@ -178,8 +182,12 @@ def main():
     parser.add_argument("--server", type=Path, required=True, help="Path to Vulkan llama-server")
     parser.add_argument("--model", type=Path, required=True, help="Path to a local GGUF")
     parser.add_argument("--contexts", nargs="+", type=int, default=[8192, 65536])
-    parser.add_argument("--runs", type=int, default=3, help="Measured requests per context")
+    parser.add_argument("--runs", type=int, default=5, help="Measured requests per context")
     parser.add_argument("--suite", type=Path, help="Optional exact-answer chat task set (one context)")
+    parser.add_argument(
+        "--offload", choices=("full", "fit"), default="full",
+        help="Require full GPU layer offload or let llama.cpp fit layers into available VRAM",
+    )
     now = datetime.now(timezone.utc)
     parser.add_argument("--output-dir", type=Path, default=Path("runs") / now.strftime("%Y%m%dT%H%M%S%fZ"))
     args = parser.parse_args()
@@ -209,10 +217,16 @@ def main():
     except (OSError, subprocess.SubprocessError, ValueError) as error:
         parser.exit(1, f"Setup failed: {error}\n")
 
+    offload_flags = (
+        ["-ngl", "99", "--fit", "off"] if args.offload == "full"
+        else ["-ngl", "auto", "--fit", "on", "--fit-target", "1024"]
+    )
+    server_flags = offload_flags + SERVER_FLAGS
     report = {
         "recorded_at_utc": now.isoformat(), "gpu": gpu, "gpu_total_mib": int(total),
         "driver": driver, "device": device[1], "server_version": version,
-        "model": args.model.name, "model_sha256": checksum, "server_flags": SERVER_FLAGS,
+        "model": args.model.name, "model_sha256": checksum, "server_flags": server_flags,
+        "offload": args.offload,
         "completion_settings": COMPLETION, "warmups_per_context": 1, "results": [],
     }
     if suite is not None:
@@ -223,7 +237,7 @@ def main():
     for context in args.contexts:
         print(f"Benchmarking {context:,} reserved tokens on {gpu}", flush=True)
         try:
-            result = benchmark(args, device[1], context, suite)
+            result = benchmark(args, device[1], context, suite, server_flags)
         except (OSError, RuntimeError, ValueError, KeyError, subprocess.SubprocessError) as error:
             result = {"context_tokens": context, "error": str(error)}
             print(f"Failed: {error}. See {args.output_dir}/context-{context}.log", flush=True)

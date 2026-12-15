@@ -52,7 +52,7 @@ h3 { font-size: 1rem; }
 .action { text-decoration: none; }
 .action:hover, #export:hover:not(:disabled) { background: var(--accent-fill); }
 .table-scroll { overflow-x: auto; border-radius: .5rem; }
-table { width: 100%; min-width: 76rem; border-collapse: separate; border-spacing: 0; border: 1px solid var(--line); border-radius: .5rem; background: var(--surface); font-size: .875rem; }
+table { width: 100%; min-width: 80rem; border-collapse: separate; border-spacing: 0; border: 1px solid var(--line); border-radius: .5rem; background: var(--surface); font-size: .875rem; }
 th, td { border-bottom: 1px solid var(--line); padding: 1rem .5rem; text-align: right; white-space: nowrap; }
 thead th { background: #eaf0f2; padding-block: .625rem; }
 thead button, .model {

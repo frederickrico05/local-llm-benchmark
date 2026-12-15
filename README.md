@@ -1,22 +1,22 @@
 # Local LLM Benchmark
 
-Compare local model accuracy, generation speed, and memory on an RTX 4060 with 8 GiB. The leaderboard covers three Q4_K_M checkpoints, with inspectable answers and downloadable results.
+Compare local model accuracy, generation speed, and memory on an RTX 4060 with 8 GiB. The leaderboard covers 3 quantized checkpoints, with inspectable answers and downloadable results.
 
 [Open the live leaderboard](https://frederickrico05.github.io/local-llm-benchmark/)
 
-![Leaderboard showing three models and their per-category scores, latency, speed and VRAM](results/leaderboard-preview.png)
+![Leaderboard showing models and their per-category scores, latency, speed and VRAM](results/leaderboard-preview.png)
 
 ## Model leaderboard
 
-| Model | Exact-match score | Tok/s | First token | Sampled peak VRAM | Data |
-| --- | ---: | ---: | ---: | ---: | --- |
-| Qwen 3.5 4B | 15/24 | 71.39 | 67.3 ms | 4,391 MiB | [JSON](docs/data/qwen-3.5-4b.json) |
-| Llama 3.2 3B Instruct | 14/24 | 110.00 | 24.2 ms | 4,249 MiB | [JSON](docs/data/llama-3.2-3b.json) |
-| Qwen 3.5 2B | 13/24 | 141.29 | 29.8 ms | 2,752 MiB | [JSON](docs/data/qwen-3.5-2b.json) |
+| Model | Quantization | GPU layers | Exact-match score | Tok/s | First token | Sampled peak VRAM | Data |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Qwen 3.5 4B | Q4_K_M | 33/33 | 17/30 | 72.13 | 65.9 ms | 4,278 MiB | [JSON](docs/data/qwen-3.5-4b.json) |
+| Llama 3.2 3B Instruct | Q4_K_M | 29/29 | 16/30 | 110.25 | 23.7 ms | 4,156 MiB | [JSON](docs/data/llama-3.2-3b.json) |
+| Qwen 3.5 2B | Q4_K_M | 25/25 | 14/30 | 139.96 | 29.6 ms | 2,663 MiB | [JSON](docs/data/qwen-3.5-2b.json) |
 
-Each model answered the same [24 original tasks](docs/data/tasks.json) across coding, reasoning, knowledge, multilingual ability, instruction following, and math. Scores describe this task set. The coding tasks test program-output prediction. Tool use and vision are unmeasured.
+Each model answered the same [30 original tasks](docs/data/tasks.json) across coding, reasoning, knowledge, multilingual ability, instruction following, and math. Each category has five tasks. Scores describe this task set. The coding tasks test program-output prediction. Tool use and vision are unmeasured.
 
-The runtime columns come from a separate fixed prompt at 8K context, with one warmup and three measured completions. Peak VRAM is sampled across the whole GPU, including desktop activity.
+The runtime columns come from a separate fixed prompt at 8K context, with one warmup and five measured completions. GPU layers reports llama.cpp’s offloaded and total layer counts. Some model buffers can remain in system RAM even when all layers are counted as offloaded. Peak VRAM is sampled across the whole GPU, including desktop activity.
 
 To open the interactive version from this checkout, run `python3 -m http.server --bind 127.0.0.1 --directory docs` and visit `http://127.0.0.1:8000/`.
 
@@ -52,14 +52,16 @@ To reproduce a model's leaderboard entry, use a single 8K context and pass the t
 python3 benchmark.py \
   --server ./llama-b11981/llama-server \
   --model ./Qwen3.5-4B-Q4_K_M.gguf \
-  --contexts 8192 --runs 3 --suite docs/data/tasks.json
+  --contexts 8192 --runs 5 --suite docs/data/tasks.json
 ```
+
+For checkpoints that exceed available VRAM, pass `--offload fit` to let llama.cpp fit GPU layers with a 1 GiB margin. The report records the selected mode, layer counts, and host model buffers. Check runtime flags in each JSON when reproducing a published row.
 
 The result records the task-set and model hashes, chat settings, model answers, and correctness alongside runtime measurements. [Pinned model checkpoints](docs/data/models.json)
 
 ## How to read the results
 
-- Each context starts a fresh server and runs one warmup followed by three measured requests. Each request uses the same 14-token prompt and generates 128 tokens with prompt caching disabled. The table shows median first-token latency and generation speed.
+- Each context starts a fresh server and runs one warmup. The original 8K versus 64K experiment used three measured requests, and the model leaderboard uses five. Each request uses the same 14-token prompt and generates 128 tokens with prompt caching disabled. The table shows median first-token latency and generation speed.
 - **First token** measures the time from sending the localhost request to receiving its first streamed token. **Generation** uses llama.cpp's decode timing.
 - **GPU buffers** sums the device model, KV cache, recurrent state, and compute allocations reported by llama.cpp. **Baseline VRAM** is the whole GPU just before startup. **Sampled peak VRAM** is the highest whole-GPU value seen during the run, sampled roughly every 200 ms. It includes other GPU activity and can miss brief spikes.
 - The 64K test reserves space but still uses the same short prompt. Use long prompts in a separate test to measure prefill performance and memory as the context fills.
