@@ -1,12 +1,14 @@
 # Local LLM Benchmark
 
-Compare local model accuracy, generation speed, and memory by device. Choose a machine in the leaderboard to view its hardware, measured checkpoints, answers, and CSV. The first device, an RTX 4060 with 8 GiB, has nine checkpoints.
+How fast do local language models run on an 8 GiB GPU, and how much memory do they use? This project runs quantized models through llama.cpp and publishes answer scores, latency, throughput, and memory for each test machine. The first published device is an RTX 4060 with nine measured checkpoints.
 
-[Open the live leaderboard](https://frederickrico05.github.io/local-llm-benchmark/)
+**[Open the live leaderboard](https://frederickrico05.github.io/local-llm-benchmark/)** · [Run the benchmark](#quick-start) · [Add a device](#add-results-from-another-device)
 
-![Leaderboard showing models and their per-category scores, latency, speed and VRAM](results/leaderboard-preview.png)
+[![Local LLM Benchmark leaderboard with the device selector, model scores, and hardware metrics](results/leaderboard-preview.png)](https://frederickrico05.github.io/local-llm-benchmark/?device=rtx-4060)
 
 ## RTX 4060 model leaderboard
+
+Measured on **Fedora 44, Intel Core i9-14900K, and NVIDIA RTX 4060 (8 GiB)** with driver 615.78.08 and llama.cpp b11981 (Vulkan).
 
 | Model | Quantization | GPU layers | Exact-match score | Tok/s | First token | Sampled peak VRAM | Data |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
@@ -20,11 +22,54 @@ Compare local model accuracy, generation speed, and memory by device. Choose a m
 | Qwen 3.5 2B | Q4_K_M | 25/25 | 14/30 | 139.96 | 29.6 ms | 2,663 MiB | [JSON](docs/data/qwen-3.5-2b.json) |
 | Mistral 7B Instruct v0.3 | Q4_K_M | 33/33 | 10/30 | 51.39 | 53.8 ms | 6,504 MiB | [JSON](docs/data/mistral-7b.json) |
 
-Each model answered the same [30 original tasks](docs/data/tasks.json) across coding, reasoning, knowledge, multilingual ability, instruction following, and math. Each category has five tasks. Scores describe this task set. The coding tasks test program-output prediction. Tool use and vision are unmeasured.
+- **Qwen 3.5 4B and 9B both scored 17/30.** The 4B checkpoint ran at 72.13 tokens/s versus 40.45 for 9B on the same prompt. [4B run](docs/data/qwen-3.5-4b.json) · [9B run](docs/data/qwen-3.5-9b.json)
+- **gpt-oss-20b ran at 33.41 tokens/s** with a 7,290 MiB sampled VRAM peak and 6,519 MiB of host-side model buffers. The raw result includes the CPU/GPU placement data. [gpt-oss-20b run](docs/data/gpt-oss-20b.json)
 
-The runtime columns come from a separate fixed prompt at 8K context, with one warmup and five measured completions. GPU layers reports llama.cpp’s offloaded and total layer counts. Host model buffers include memory-mapped weights and report allocation size. Check these allocations alongside the layer count when assessing CPU/GPU placement. Peak VRAM is sampled across the whole GPU, including desktop activity.
+Use the **Device** dropdown to choose a machine. Select a model to inspect its prompts, expected answers, and outputs. CSV export includes the selected device and its hardware.
 
-To open the interactive version from this checkout, run `python3 -m http.server --bind 127.0.0.1 --directory docs` and visit `http://127.0.0.1:8000/`.
+## Quick start
+
+The benchmark runner requires **Linux, Python 3.11+, one NVIDIA GPU, working Vulkan, and `nvidia-smi`**. Python dependencies are all in the standard library.
+
+1. Clone the repository.
+
+   ```bash
+   git clone https://github.com/frederickrico05/local-llm-benchmark.git
+   cd local-llm-benchmark
+   ```
+
+2. Get the Vulkan-enabled `llama-server` binary and the GGUF checkpoint. The published runs use b11981. For Linux x86-64, the release includes `llama-b11981-bin-ubuntu-vulkan-x64.tar.gz`. [llama.cpp b11981 release](https://github.com/ggml-org/llama.cpp/releases/tag/b11981) · [Pinned Qwen 3.5 4B GGUF](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/blob/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf)
+
+3. Run the benchmark with the paths from your machine.
+
+   ```bash
+   python3 benchmark.py \
+     --server /path/to/llama-server \
+     --model /path/to/Qwen3.5-4B-Q4_K_M.gguf \
+     --contexts 8192 --runs 5 --suite docs/data/tasks.json
+   ```
+
+Each run directory under `runs/` contains `results.json`, `report.md`, and local server logs. The JSON includes the model and task-set hashes, generation settings, individual timings, memory readings, and graded answers. Pass `--offload fit` for larger checkpoints to let llama.cpp adjust placement against available VRAM with a 1 GiB target margin.
+
+### Preview the leaderboard or run the tests
+
+```bash
+python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
+```
+
+Open `http://127.0.0.1:8000/`. The static site reads the checked-in results, so the preview can run without loading a model. Run `python3 -m unittest -v` to check stream parsing, grading, buffer accounting, and the published device manifests.
+
+## Benchmark method
+
+| Metric | Measurement |
+| --- | --- |
+| Task score | Exact match on 30 tasks across coding, reasoning, knowledge, multilingual ability, instruction following, and math. Each category has five tasks. Grading preserves case and internal spacing after Unicode normalization and trimming outer whitespace. |
+| Time to first token | Median client-side elapsed time from the localhost request to its first streamed token. |
+| Generation speed | Median llama.cpp decode throughput in tokens/s. The runtime test uses a fixed prompt, one warmup, and five measured 128-token completions at 8K context. |
+| Sampled peak VRAM | Highest whole-GPU reading from `nvidia-smi` at roughly 200 ms intervals. It includes desktop activity and can miss short spikes. |
+| GPU layers and host buffers | llama.cpp’s offload counts and reported model allocations. Host buffers include memory-mapped weights and describe allocated bytes. |
+
+The score describes this small task set. Coding tasks use program-output prediction. Tool use and vision are unmeasured. [Prompts and answer keys](docs/data/tasks.json)
 
 ## RTX 4060 context comparison
 
@@ -33,51 +78,23 @@ To open the interactive version from this checkout, run `python3 -m http.server 
 | 8,192 | 2,996.77 MiB | 1,226 MiB | 4,275 MiB | 67.2 ms | 71.09 tok/s |
 | 65,536 | 4,844.77 MiB | 1,226 MiB | 6,121 MiB | 65.2 ms | 69.78 tok/s |
 
-Reserving 64K added 1,848 MiB of GPU buffer allocations. Median generation speed was 71.09 tok/s at 8K and 69.78 tok/s at 64K.
+The 64K setting added **1,848 MiB** of reported GPU buffer allocations for the same Qwen 3.5 4B checkpoint. This separate experiment used three timed runs per setting with a short prompt. It measures the cost of reserving context capacity. [Raw context comparison](results/rtx-4060.json)
 
-Both settings offloaded all 33 model layers to the RTX 4060. Test system: Fedora 44, Intel Core i9-14900K, NVIDIA driver 615.78.08, llama.cpp b11981 (Vulkan). [Raw measurements and exact settings](results/rtx-4060.json)
-
-## Reproduce the benchmark
-
-Use Linux with Python 3.11+, a single NVIDIA GPU, and working Vulkan and `nvidia-smi`. Extract the Ubuntu Vulkan archive or build the Vulkan target for your Linux distribution. Download the pinned GGUF separately. [llama.cpp b11981 release](https://github.com/ggml-org/llama.cpp/releases/tag/b11981) · [Qwen3.5 4B Q4_K_M model](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/blob/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf)
-
-```bash
-python3 benchmark.py \
-  --server ./llama-b11981/llama-server \
-  --model ./Qwen3.5-4B-Q4_K_M.gguf \
-  --contexts 8192 65536 --runs 3
-```
-
-The benchmark writes `results.json`, `report.md`, and one local server log per context under `runs/`. Use `--output-dir` to choose a new directory. A failed context is recorded and the command exits nonzero after attempting the remaining contexts. The same command can be run on another single NVIDIA GPU. Match the GGUF hash, runtime build, and backend when comparing systems.
-
-## Reproduce the task scores
-
-To reproduce a model's leaderboard entry, use a single 8K context and pass the task set:
-
-```bash
-python3 benchmark.py \
-  --server ./llama-b11981/llama-server \
-  --model ./Qwen3.5-4B-Q4_K_M.gguf \
-  --contexts 8192 --runs 5 --suite docs/data/tasks.json
-```
-
-For checkpoints that exceed available VRAM, pass `--offload fit` to let llama.cpp fit GPU layers with a 1 GiB margin. The report records the selected mode, layer counts, and host model buffers. Check runtime flags in each JSON when reproducing a published row.
-
-The result records the task-set and model hashes, chat settings, model answers, and correctness alongside runtime measurements. [Pinned model checkpoints](docs/data/models.json)
+To reproduce it, use the quick-start command with `--contexts 8192 65536 --runs 3` in place of its context, run count, and suite arguments.
 
 ## Add results from another device
 
-1. Run the task-score command on the new device with the same task file, 8K context, and five timed runs. Keep the model hash and llama.cpp build consistent when measuring the same checkpoint across machines.
-2. Copy each completed `results.json` into `docs/data/<device-id>/<model>.json`. Create `docs/data/<device-id>/models.json` using [the original model list](docs/data/models.json) as a template. Include the checkpoints you measured on that device and set each `result` to its path relative to `docs/`, such as `data/second-pc/qwen-3.5-4b.json`.
-3. Append an entry to [the device list](docs/data/devices.json). Give it a unique ID, a display label, its CPU, the exact `gpu` string from the run JSON, and its model list path. Run `python3 -m unittest -v` to verify that the reports match the listed device and benchmark protocol.
+1. Run the quick-start benchmark on the new machine. Match the GGUF hash, llama.cpp build, backend, and task suite for direct comparisons. Record any differences in offload settings.
+2. Copy the resulting JSON files into `docs/data/<device-id>/`. Create a model list in that directory using [the RTX 4060 manifest](docs/data/models.json) as a template. Include the tested models and make each `result` path relative to `docs/`.
+3. Register the machine in [the device list](docs/data/devices.json) with a unique ID, label, CPU, the exact GPU name from the run JSON, and its model list path. Run `python3 -m unittest -v` before publishing.
 
-The site builds the dropdown from the device list. A URL with `?device=second-pc` opens that device directly. CSV exports include the device, GPU, and CPU.
+The dropdown reads the device list. Use `?device=<device-id>` to link directly to a machine’s results.
 
-## How to read the results
+## Project layout
 
-- Each context starts a fresh server and runs one warmup. The original 8K versus 64K experiment used three measured requests, and the model leaderboard uses five. Each request uses the same short text prompt and generates 128 tokens in that model’s tokenizer with prompt caching disabled. The table shows median first-token latency and generation speed in each model’s tokens.
-- **First token** measures the time from sending the localhost request to receiving its first streamed token. **Generation** uses llama.cpp's decode timing.
-- **GPU buffers** sums the device model, KV cache, recurrent state, and compute allocations reported by llama.cpp. **Baseline VRAM** is the whole GPU just before startup. **Sampled peak VRAM** is the highest whole-GPU value seen during the run, sampled roughly every 200 ms. It includes other GPU activity and can miss brief spikes.
-- The 64K test reserves space but still uses the same short prompt. Use long prompts in a separate test to measure prefill performance and memory as the context fills.
-
-Run the stream parsing tests with `python3 -m unittest -v`.
+| Path | What it does |
+| --- | --- |
+| [`benchmark.py`](benchmark.py) | Manages the local server, samples GPU memory, and writes per-run reports. |
+| [`evaluate.py`](evaluate.py) | Sends the fixed chat tasks and grades each response. |
+| [`docs/data/`](docs/data) | Stores task definitions, device manifests, and measured results. |
+| [`docs/`](docs) | Serves the static leaderboard and device-specific CSV exports. |
